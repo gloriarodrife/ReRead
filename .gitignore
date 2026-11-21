@@ -1,0 +1,12 @@
+.env
+.env.*
+!.env.example
+api/db.php
+api/config.php
+!api/db.example.php
+
+.DS_Store
+Thumbs.db
+*.log
+.idea/
+.vscode/
