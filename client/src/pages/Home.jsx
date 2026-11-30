@@ -1,11 +1,221 @@
-import { Link } from 'react-router-dom';
+import { useState } from 'react';
+import '../styles/Home.css';
+
+const subjectsWCC = [
+  'Accounting',
+  'Addiction Counseling',
+  'American Sign Language',
+  'Anthropology',
+  'Arabic',
+  'Art',
+  'Biology',
+  'Business',
+  'Business Management',
+  'Business Technology',
+  'Chemistry',
+  'Chinese',
+  'Civil Technology',
+  'Communication Studies',
+  'Computer Information Systems',
+  'Computer Science',
+  'Criminal Justice',
+  'Culinary Arts',
+  'Cybersecurity',
+  'Dance',
+  'Early Childhood',
+  'Economics',
+  'Education',
+  'Electrical Technology',
+  'Emergency Medical Services',
+  'English',
+  'English as a Second Language',
+  'Fashion',
+  'Film',
+  'Finance',
+  'French',
+  'Geography',
+  'Global Business',
+  'Health and Human Performance',
+  'Health Information Technology',
+  'History',
+  'Hospitality',
+  'Human Services',
+  'Information Technology',
+  'Interactive Technologies',
+  'Italian',
+  'Japanese',
+  'Law',
+  'Linguistics',
+  'Marketing',
+  'Mathematics',
+  'Mechanical Technology',
+  'Music',
+  'Nursing',
+  'Nutrition',
+  'Paralegal',
+  'Philosophy',
+  'Physical Education',
+  'Physical Sciences',
+  'Political Science',
+  'Psychology',
+  'Radiologic Technology',
+  'Reading',
+  'Respiratory Care',
+  'Russian',
+  'Sociology',
+  'Spanish',
+  'Theater',
+  'Veterinary Technology',
+];
+
+const CONDITION_OPTIONS = ['Like New', 'Good', 'Fair'];
+const LOCATION_OPTIONS = ['Campus Westchester', 'Online / Shipping'];
+
+const FILTER_GROUPS = [
+  { key: 'subjects', label: 'Subjects', options: subjectsWCC, scrollable: true },
+  { key: 'condition', label: 'Condition', options: CONDITION_OPTIONS, scrollable: false },
+  { key: 'location', label: 'Location', options: LOCATION_OPTIONS, scrollable: false },
+];
 
 export default function Home() {
+  const [openGroups, setOpenGroups] = useState({
+    subjects: false,
+    condition: false,
+    location: false,
+  });
+  const [selectedFilters, setSelectedFilters] = useState({
+    subjects: [],
+    condition: [],
+    location: [],
+  });
+  const [sortBy, setSortBy] = useState('featured');
+
+  const toggleGroup = (key) => {
+    setOpenGroups((prev) => ({ ...prev, [key]: !prev[key] }));
+  };
+
+  const toggleOption = (groupKey, value) => {
+    setSelectedFilters((prev) => {
+      const current = prev[groupKey];
+      const next = current.includes(value)
+        ? current.filter((item) => item !== value)
+        : [...current, value];
+      return { ...prev, [groupKey]: next };
+    });
+  };
+
   return (
-    <main>
-      <h1>Home Page</h1>
-      <p>Welcome to ReRead.</p>
-      <Link to="/login">Go to Login</Link>
+    <main className="home-main container">
+      {/* Hero Banner */}
+      <section className="hero-section">
+        <div className="hero-banner">
+          <div className="hero-content">
+            <h1 className="hero-title">Give your textbooks a second life.</h1>
+            <p className="hero-subtitle">
+              Join an affordable, community-driven marketplace for used books.
+            </p>
+            <a href="#listings" className="hero-cta">
+              Browse Courses
+            </a>
+          </div>
+
+          <div className="hero-illustration" aria-hidden="true">
+            <svg viewBox="0 0 280 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="140" cy="95" r="72" fill="#C7D3B8" />
+              {/* Student 1 */}
+              <circle cx="82" cy="64" r="16" fill="#E6B89C" />
+              <path d="M68 58C68 48 96 48 96 58C92 50 72 50 68 58Z" fill="#5C4033" />
+              <path d="M58 148C58 112 68 92 82 92C96 92 106 112 106 148H58Z" fill="#C97A57" />
+              <rect x="68" y="106" width="28" height="22" rx="3" fill="#4F6D43" />
+              {/* Student 2 */}
+              <circle cx="142" cy="56" r="17" fill="#D49B78" />
+              <path d="M124 58C124 40 160 40 160 58C155 46 129 46 124 58Z" fill="#2B2623" />
+              <path d="M116 148C116 108 126 86 142 86C158 86 168 108 168 148H116Z" fill="#3B5B72" />
+              <rect x="128" y="102" width="28" height="24" rx="3" fill="#E8DFCA" />
+              {/* Student 3 */}
+              <circle cx="202" cy="66" r="15" fill="#F0C7AD" />
+              <path d="M188 62C188 48 216 48 216 62C210 52 194 52 188 62Z" fill="#7D4E38" />
+              <path d="M178 148C178 114 188 94 202 94C216 94 226 114 226 148H178Z" fill="#D7A15B" />
+              <rect x="188" y="108" width="26" height="20" rx="3" fill="#66734E" />
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      {/* Main 2-column Layout: Filters + Listings */}
+      <section className="home-layout" id="listings">
+        <aside className="filters-sidebar" id="filters" aria-label="Book filters">
+          <h2 className="filters-heading">Filters</h2>
+
+          {FILTER_GROUPS.map(({ key, label, options, scrollable }) => {
+            const isOpen = openGroups[key];
+            const selectedCount = selectedFilters[key].length;
+
+            return (
+              <div className="filter-group" key={key}>
+                <button
+                  type="button"
+                  className="filter-group-toggle"
+                  onClick={() => toggleGroup(key)}
+                  aria-expanded={isOpen}
+                >
+                  <span>
+                    {label}
+                    {selectedCount > 0 && ` (${selectedCount})`}
+                  </span>
+                  <span className={`filter-chevron ${isOpen ? 'open' : ''}`}>▾</span>
+                </button>
+
+                {isOpen && (
+                  <ul
+                    className={`filter-list ${
+                      scrollable ? 'filter-list-scrollable' : 'filter-list-expanded'
+                    }`}
+                  >
+                    {options.map((option) => (
+                      <li key={option}>
+                        <label className="filter-option">
+                          <input
+                            type="checkbox"
+                            checked={selectedFilters[key].includes(option)}
+                            onChange={() => toggleOption(key, option)}
+                          />
+                          <span>{option}</span>
+                        </label>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            );
+          })}
+        </aside>
+
+        <section className="listings-section" aria-label="Book listings">
+          <div className="listings-header">
+            <h2 className="listings-title">Book Listings</h2>
+            <div className="listings-sort">
+              <label htmlFor="sort-select">Seller:</label>
+              <select
+                id="sort-select"
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value)}
+              >
+                <option value="featured">Filters</option>
+                <option value="price-asc">Price: Low to High</option>
+                <option value="price-desc">Price: High to Low</option>
+              </select>
+            </div>
+          </div>
+
+          <div className="listings-grid">
+            {/* Placeholder slots until BookCard component is added */}
+            {[1, 2, 3, 4, 5, 6].map((slot) => (
+              <div key={slot} className="listing-placeholder" aria-hidden="true" />
+            ))}
+          </div>
+        </section>
+      </section>
     </main>
   );
 }
