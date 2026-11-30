@@ -1,0 +1,246 @@
+.home-main {
+  min-height: 100vh;
+  padding-bottom: 56px;
+}
+
+/* Hero Banner */
+.hero-section {
+  padding: 24px 0 28px;
+}
+
+.hero-banner {
+  background-color: var(--bg-hero);
+  border-radius: var(--radius-lg);
+  padding: 36px 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+  overflow: hidden;
+  border: 1px solid rgba(102, 115, 78, 0.16);
+}
+
+.hero-content {
+  max-width: 460px;
+}
+
+.hero-title {
+  font-family: var(--font-serif);
+  font-size: 2.15rem;
+  font-weight: 700;
+  line-height: 1.18;
+  color: var(--text-primary);
+  margin-bottom: 12px;
+}
+
+.hero-subtitle {
+  font-size: 1rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.hero-illustration {
+  flex-shrink: 0;
+  width: 280px;
+  max-width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Main 2-column Layout */
+.home-layout {
+  display: grid;
+  grid-template-columns: 245px 1fr;
+  gap: 28px;
+  align-items: start;
+}
+
+/* Filters Sidebar */
+.filters-sidebar {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 20px;
+}
+
+.filters-heading {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 16px;
+}
+
+.filter-group {
+  border-top: 1px solid var(--border-color);
+  padding: 14px 0;
+}
+
+.filter-group:first-of-type {
+  border-top: none;
+  padding-top: 0;
+}
+
+.filter-group-header,
+.filter-group-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 10px;
+  text-align: left;
+}
+
+.filter-group-toggle {
+  margin-bottom: 0;
+}
+
+.filter-chevron {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  transition: transform 0.15s ease;
+}
+
+.filter-chevron.open {
+  transform: rotate(180deg);
+}
+
+.filter-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.filter-list-expanded {
+  margin-top: 10px;
+}
+
+.filter-list-scrollable {
+  margin-top: 10px;
+  max-height: 210px;
+  overflow-y: auto;
+  padding: 4px 10px 4px 2px;
+}
+
+.filter-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 0.85rem;
+  line-height: 1.35;
+  color: var(--text-secondary);
+  cursor: pointer;
+  padding: 2px 0;
+}
+
+.filter-option input[type='checkbox'] {
+  flex-shrink: 0;
+  margin-top: 2px;
+  accent-color: var(--accent-olive);
+  width: 15px;
+  height: 15px;
+  cursor: pointer;
+}
+
+.filter-option:hover {
+  color: var(--text-primary);
+}
+
+.filter-reset {
+  margin-top: 8px;
+  font-size: 0.8rem;
+  color: var(--accent-olive);
+  font-weight: 600;
+}
+
+.filter-reset:hover {
+  text-decoration: underline;
+}
+
+/* Book Listings Section */
+.listings-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.listings-title {
+  font-size: 1.8rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.listings-sort {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.listings-sort select {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  padding: 6px 10px;
+  font-size: 0.85rem;
+  color: var(--text-primary);
+  outline: none;
+}
+
+.listings-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.listing-placeholder {
+  background-color: var(--bg-surface);
+  border: 1px dashed var(--border-color);
+  border-radius: var(--radius-md);
+  min-height: 290px;
+}
+
+.listings-empty {
+  background-color: var(--bg-surface);
+  border: 1px dashed var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 40px 24px;
+  text-align: center;
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+}
+
+@media (max-width: 960px) {
+  .listings-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .hero-banner {
+    flex-direction: column;
+    text-align: center;
+    padding: 28px 22px;
+  }
+
+  .hero-illustration {
+    width: 220px;
+  }
+
+  .home-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 520px) {
+  .listings-grid {
+    grid-template-columns: 1fr;
+  }
+}
