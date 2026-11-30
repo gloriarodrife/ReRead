@@ -36,24 +36,7 @@
 .hero-subtitle {
   font-size: 1rem;
   color: var(--text-secondary);
-  margin-bottom: 22px;
   line-height: 1.5;
-}
-
-.hero-cta {
-  display: inline-block;
-  background-color: var(--accent-olive);
-  color: #ffffff;
-  font-size: 0.92rem;
-  font-weight: 600;
-  padding: 11px 22px;
-  border-radius: var(--radius-pill);
-  transition: background-color 0.15s ease, transform 0.15s ease;
-}
-
-.hero-cta:hover {
-  background-color: var(--accent-olive-hover);
-  transform: translateY(-1px);
 }
 
 .hero-illustration {
@@ -188,8 +171,8 @@
 }
 
 .listings-title {
-  font-size: 1.25rem;
-  font-weight: 700;
+  font-size: 1.8rem;
+  font-weight: 600;
   color: var(--text-primary);
 }
 

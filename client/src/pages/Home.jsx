@@ -114,9 +114,6 @@ export default function Home() {
             <p className="hero-subtitle">
               Join an affordable, community-driven marketplace for used books.
             </p>
-            <a href="#listings" className="hero-cta">
-              Browse Courses
-            </a>
           </div>
 
           <div className="hero-illustration" aria-hidden="true">
@@ -196,11 +193,7 @@ export default function Home() {
             <h2 className="listings-title">Book Listings</h2>
             <div className="listings-sort">
               <label htmlFor="sort-select">Seller:</label>
-              <select
-                id="sort-select"
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value)}
-              >
+              <select id="sort-select" value={sortBy} onChange={(e) => setSortBy(e.target.value)}>
                 <option value="featured">Filters</option>
                 <option value="price-asc">Price: Low to High</option>
                 <option value="price-desc">Price: High to Low</option>
