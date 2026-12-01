@@ -89,6 +89,11 @@ export default function Home() {
     location: [],
   });
   const [sortBy, setSortBy] = useState('featured');
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const handleSearch = (e) => {
+    e.preventDefault();
+  };
 
   const toggleGroup = (key) => {
     setOpenGroups((prev) => ({ ...prev, [key]: !prev[key] }));
@@ -191,13 +196,32 @@ export default function Home() {
         <section className="listings-section" aria-label="Book listings">
           <div className="listings-header">
             <h2 className="listings-title">Book Listings</h2>
-            <div className="listings-sort">
-              <label htmlFor="sort-select">Seller:</label>
-              <select id="sort-select" value={sortBy} onChange={(e) => setSortBy(e.target.value)}>
-                <option value="featured">Filters</option>
-                <option value="price-asc">Price: Low to High</option>
-                <option value="price-desc">Price: High to Low</option>
-              </select>
+            <div className="listings-controls">
+              <form className="listings-search" onSubmit={handleSearch} role="search">
+                <input
+                  type="search"
+                  className="listings-search-input"
+                  placeholder="Search title, author..."
+                  aria-label="Search by title, author, course"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                />
+                <button type="submit" className="listings-search-btn" aria-label="Search">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                    <circle cx="11" cy="11" r="8" />
+                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                  </svg>
+                </button>
+              </form>
+
+              <div className="listings-sort">
+                <label htmlFor="sort-select">Seller:</label>
+                <select id="sort-select" value={sortBy} onChange={(e) => setSortBy(e.target.value)}>
+                  <option value="featured">Filters</option>
+                  <option value="price-asc">Price: Low to High</option>
+                  <option value="price-desc">Price: High to Low</option>
+                </select>
+              </div>
             </div>
           </div>
 
