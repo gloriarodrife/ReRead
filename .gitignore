@@ -4,7 +4,6 @@
 api/db.php
 api/config.php
 !api/db.example.php
-!api/db.php
 
 node_modules/
 dist/
