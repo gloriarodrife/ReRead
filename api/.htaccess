@@ -1,0 +1,4 @@
+# Deny direct HTTP access to .env and .env.* files
+<FilesMatch "^\.env">
+  Require all denied
+</FilesMatch>
