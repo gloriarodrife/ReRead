@@ -1,9 +1,7 @@
 .env
 .env.*
 !.env.example
-api/db.php
 api/config.php
-!api/db.example.php
 
 node_modules/
 dist/
