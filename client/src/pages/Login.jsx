@@ -39,36 +39,167 @@ export default function Login({ onSuccess }) {
   };
 
   return (
-    <form onSubmit={handleSubmit}>
-      <h2>Sign In</h2>
+    <div
+      style={{
+        minHeight: '100vh',
+        backgroundColor: 'var(--bg-page)',
+        color: 'var(--text-primary)',
+        fontFamily: 'var(--font-sans)',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        padding: '24px 16px',
+      }}
+    >
+      <form
+        onSubmit={handleSubmit}
+        noValidate
+        style={{
+          width: '100%',
+          maxWidth: '400px',
+          backgroundColor: 'var(--bg-surface)',
+          border: '1px solid var(--border-color)',
+          borderRadius: 'var(--radius-md)',
+          boxShadow: 'var(--shadow-md)',
+          padding: '32px 28px',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '16px',
+        }}
+      >
+        <span
+          style={{
+            alignSelf: 'flex-start',
+            backgroundColor: 'var(--accent-olive-light)',
+            color: 'var(--accent-olive)',
+            fontSize: '0.75rem',
+            fontWeight: 600,
+            padding: '4px 10px',
+            borderRadius: 'var(--radius-pill)',
+          }}
+        >
+          ReRead Marketplace
+        </span>
 
-      <div>
-        <label htmlFor="login-email">Email</label>
-        <input
-          id="login-email"
-          type="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          required
-        />
-      </div>
+        <h2
+          style={{
+            fontSize: '1.75rem',
+            fontWeight: 700,
+            lineHeight: 1.2,
+            color: 'var(--text-primary)',
+          }}
+        >
+          Sign In
+        </h2>
 
-      <div>
-        <label htmlFor="login-password">Password</label>
-        <input
-          id="login-password"
-          type="password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          required
-        />
-      </div>
+        <p
+          style={{
+            marginTop: '-8px',
+            fontSize: '0.88rem',
+            color: 'var(--text-secondary)',
+          }}
+        >
+          Sign in to browse, list, and trade used textbooks.
+        </p>
 
-      {error && <p style={{ color: 'crimson' }}>{error}</p>}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+          <label
+            htmlFor="login-email"
+            style={{
+              fontSize: '0.86rem',
+              fontWeight: 600,
+              color: 'var(--text-primary)',
+            }}
+          >
+            Email
+          </label>
+          <input
+            id="login-email"
+            type="email"
+            placeholder="you@example.com"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            autoComplete="email"
+            required
+            style={{
+              width: '100%',
+              padding: '10px 12px',
+              backgroundColor: 'var(--bg-input)',
+              color: 'var(--text-primary)',
+              border: '1px solid var(--border-color)',
+              borderRadius: 'var(--radius-sm)',
+              fontSize: '0.94rem',
+              outline: 'none',
+            }}
+          />
+        </div>
 
-      <button type="submit" disabled={loading}>
-        {loading ? 'Signing in...' : 'Sign In'}
-      </button>
-    </form>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+          <label
+            htmlFor="login-password"
+            style={{
+              fontSize: '0.86rem',
+              fontWeight: 600,
+              color: 'var(--text-primary)',
+            }}
+          >
+            Password
+          </label>
+          <input
+            id="login-password"
+            type="password"
+            placeholder="Enter your password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            autoComplete="current-password"
+            required
+            style={{
+              width: '100%',
+              padding: '10px 12px',
+              backgroundColor: 'var(--bg-input)',
+              color: 'var(--text-primary)',
+              border: '1px solid var(--border-color)',
+              borderRadius: 'var(--radius-sm)',
+              fontSize: '0.94rem',
+              outline: 'none',
+            }}
+          />
+        </div>
+
+        {error && (
+          <p
+            role="alert"
+            style={{
+              padding: '10px 12px',
+              borderRadius: 'var(--radius-sm)',
+              backgroundColor: '#fdf1f0',
+              border: '1px solid #ecc7c3',
+              color: '#9e2a22',
+              fontSize: '0.85rem',
+            }}
+          >
+            {error}
+          </p>
+        )}
+
+        <button
+          type="submit"
+          disabled={loading}
+          style={{
+            marginTop: '4px',
+            width: '100%',
+            padding: '11px 16px',
+            borderRadius: 'var(--radius-sm)',
+            backgroundColor: loading ? 'var(--accent-olive-hover)' : 'var(--accent-olive)',
+            color: '#ffffff',
+            fontSize: '0.95rem',
+            fontWeight: 600,
+            opacity: loading ? 0.75 : 1,
+          }}
+        >
+          {loading ? 'Signing in...' : 'Sign In'}
+        </button>
+      </form>
+    </div>
   );
 }
