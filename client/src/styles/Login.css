@@ -16,10 +16,11 @@
   border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-md);
-  padding: 32px 28px;
+  min-height: 490px;
+  padding: 28px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
 }
 
 .login-title {
@@ -33,6 +34,13 @@
   margin-top: -8px;
   font-size: 0.88rem;
   color: var(--text-secondary);
+}
+
+.login-fields {
+  margin: auto 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
 }
 
 .login-field {
@@ -82,4 +90,21 @@
 .login-submit:disabled {
   background-color: var(--accent-olive-hover);
   opacity: 0.75;
+}
+
+.login-footer {
+  padding-top: 16px;
+  border-top: 1px solid var(--border-color);
+  text-align: center;
+  font-size: 0.86rem;
+  color: var(--text-secondary);
+}
+
+.login-footer-link {
+  color: var(--accent-olive);
+  font-weight: 600;
+}
+
+.login-footer-link:hover {
+  text-decoration: underline;
 }

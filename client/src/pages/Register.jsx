@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import '../styles/Register.css';
 
 export default function Register({ onSuccess }) {
@@ -139,6 +140,13 @@ export default function Register({ onSuccess }) {
         >
           {loading ? 'Creating account...' : 'Register'}
         </button>
+
+        <p className="register-footer">
+          Already have an account?{' '}
+          <Link to="/login" className="register-footer-link">
+            Sign In
+          </Link>
+        </p>
       </form>
     </div>
   );

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import '../styles/Login.css';
 
 export default function Login({ onSuccess }) {
@@ -54,57 +55,66 @@ export default function Login({ onSuccess }) {
           Sign in to browse, list, and trade used textbooks.
         </p>
 
-        <div className="login-field">
-          <label
-            htmlFor="login-email"
-            className="login-label"
+        <div className="login-fields">
+          <div className="login-field">
+            <label
+              htmlFor="login-email"
+              className="login-label"
+            >
+              Email
+            </label>
+            <input
+              id="login-email"
+              type="email"
+              placeholder="you@example.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              autoComplete="email"
+              required
+              className="login-input"
+            />
+          </div>
+
+          <div className="login-field">
+            <label
+              htmlFor="login-password"
+              className="login-label"
+            >
+              Password
+            </label>
+            <input
+              id="login-password"
+              type="password"
+              placeholder="Enter your password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              autoComplete="current-password"
+              required
+              className="login-input"
+            />
+          </div>
+
+          {error && (
+            <p role="alert" className="login-error">
+              {error}
+            </p>
+          )}
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="login-submit"
           >
-            Email
-          </label>
-          <input
-            id="login-email"
-            type="email"
-            placeholder="you@example.com"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            autoComplete="email"
-            required
-            className="login-input"
-          />
+            {loading ? 'Signing in...' : 'Sign In'}
+          </button>
         </div>
 
-        <div className="login-field">
-          <label
-            htmlFor="login-password"
-            className="login-label"
-          >
-            Password
-          </label>
-          <input
-            id="login-password"
-            type="password"
-            placeholder="Enter your password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            autoComplete="current-password"
-            required
-            className="login-input"
-          />
-        </div>
-
-        {error && (
-          <p role="alert" className="login-error">
-            {error}
-          </p>
-        )}
-
-        <button
-          type="submit"
-          disabled={loading}
-          className="login-submit"
-        >
-          {loading ? 'Signing in...' : 'Sign In'}
-        </button>
+        <p className="login-footer">
+          Don&apos;t have an account?{' '}
+          <Link to="/register" className="login-footer-link">
+            Register
+          </Link>
+        </p>
       </form>
     </div>
   );
