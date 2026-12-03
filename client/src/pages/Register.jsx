@@ -75,20 +75,6 @@ export default function Register({ onSuccess }) {
           gap: '16px',
         }}
       >
-        <span
-          style={{
-            alignSelf: 'flex-start',
-            backgroundColor: 'var(--accent-olive-light)',
-            color: 'var(--accent-olive)',
-            fontSize: '0.75rem',
-            fontWeight: 600,
-            padding: '4px 10px',
-            borderRadius: 'var(--radius-pill)',
-          }}
-        >
-          ReRead Marketplace
-        </span>
-
         <h2
           style={{
             fontSize: '1.75rem',
