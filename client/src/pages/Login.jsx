@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import '../styles/Login.css';
 
 export default function Login({ onSuccess }) {
   const [email, setEmail] = useState('');
@@ -39,63 +40,24 @@ export default function Login({ onSuccess }) {
   };
 
   return (
-    <div
-      style={{
-        minHeight: '100vh',
-        backgroundColor: 'var(--bg-page)',
-        color: 'var(--text-primary)',
-        fontFamily: 'var(--font-sans)',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: '24px 16px',
-      }}
-    >
+    <div className="login-page">
       <form
         onSubmit={handleSubmit}
         noValidate
-        style={{
-          width: '100%',
-          maxWidth: '400px',
-          backgroundColor: 'var(--bg-surface)',
-          border: '1px solid var(--border-color)',
-          borderRadius: 'var(--radius-md)',
-          boxShadow: 'var(--shadow-md)',
-          padding: '32px 28px',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: '16px',
-        }}
+        className="login-card"
       >
-        <h2
-          style={{
-            fontSize: '1.75rem',
-            fontWeight: 700,
-            lineHeight: 1.2,
-            color: 'var(--text-primary)',
-          }}
-        >
+        <h2 className="login-title">
           Sign In
         </h2>
 
-        <p
-          style={{
-            marginTop: '-8px',
-            fontSize: '0.88rem',
-            color: 'var(--text-secondary)',
-          }}
-        >
+        <p className="login-subtitle">
           Sign in to browse, list, and trade used textbooks.
         </p>
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+        <div className="login-field">
           <label
             htmlFor="login-email"
-            style={{
-              fontSize: '0.86rem',
-              fontWeight: 600,
-              color: 'var(--text-primary)',
-            }}
+            className="login-label"
           >
             Email
           </label>
@@ -107,27 +69,14 @@ export default function Login({ onSuccess }) {
             onChange={(e) => setEmail(e.target.value)}
             autoComplete="email"
             required
-            style={{
-              width: '100%',
-              padding: '10px 12px',
-              backgroundColor: 'var(--bg-input)',
-              color: 'var(--text-primary)',
-              border: '1px solid var(--border-color)',
-              borderRadius: 'var(--radius-sm)',
-              fontSize: '0.94rem',
-              outline: 'none',
-            }}
+            className="login-input"
           />
         </div>
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+        <div className="login-field">
           <label
             htmlFor="login-password"
-            style={{
-              fontSize: '0.86rem',
-              fontWeight: 600,
-              color: 'var(--text-primary)',
-            }}
+            className="login-label"
           >
             Password
           </label>
@@ -139,31 +88,12 @@ export default function Login({ onSuccess }) {
             onChange={(e) => setPassword(e.target.value)}
             autoComplete="current-password"
             required
-            style={{
-              width: '100%',
-              padding: '10px 12px',
-              backgroundColor: 'var(--bg-input)',
-              color: 'var(--text-primary)',
-              border: '1px solid var(--border-color)',
-              borderRadius: 'var(--radius-sm)',
-              fontSize: '0.94rem',
-              outline: 'none',
-            }}
+            className="login-input"
           />
         </div>
 
         {error && (
-          <p
-            role="alert"
-            style={{
-              padding: '10px 12px',
-              borderRadius: 'var(--radius-sm)',
-              backgroundColor: '#fdf1f0',
-              border: '1px solid #ecc7c3',
-              color: '#9e2a22',
-              fontSize: '0.85rem',
-            }}
-          >
+          <p role="alert" className="login-error">
             {error}
           </p>
         )}
@@ -171,17 +101,7 @@ export default function Login({ onSuccess }) {
         <button
           type="submit"
           disabled={loading}
-          style={{
-            marginTop: '4px',
-            width: '100%',
-            padding: '11px 16px',
-            borderRadius: 'var(--radius-sm)',
-            backgroundColor: loading ? 'var(--accent-olive-hover)' : 'var(--accent-olive)',
-            color: '#ffffff',
-            fontSize: '0.95rem',
-            fontWeight: 600,
-            opacity: loading ? 0.75 : 1,
-          }}
+          className="login-submit"
         >
           {loading ? 'Signing in...' : 'Sign In'}
         </button>
