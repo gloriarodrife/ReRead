@@ -1,5 +1,5 @@
 .register-page {
-  min-height: 100vh;
+  min-height: calc(100vh - 110px);
   background-color: var(--bg-page);
   color: var(--text-primary);
   font-family: var(--font-sans);
@@ -111,4 +111,20 @@
 
 .register-footer-link:hover {
   text-decoration: underline;
+}
+
+@media (max-width: 480px) {
+  .register-page {
+    min-height: auto;
+    padding: 20px 12px;
+  }
+
+  .register-card {
+    min-height: 440px;
+    padding: 22px 18px;
+  }
+
+  .register-title {
+    font-size: 1.5rem;
+  }
 }

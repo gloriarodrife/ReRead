@@ -1,5 +1,5 @@
 .login-page {
-  min-height: 100vh;
+  min-height: calc(100vh - 110px);
   background-color: var(--bg-page);
   color: var(--text-primary);
   font-family: var(--font-sans);
@@ -107,4 +107,20 @@
 
 .login-footer-link:hover {
   text-decoration: underline;
+}
+
+@media (max-width: 480px) {
+  .login-page {
+    min-height: auto;
+    padding: 20px 12px;
+  }
+
+  .login-card {
+    min-height: 440px;
+    padding: 22px 18px;
+  }
+
+  .login-title {
+    font-size: 1.5rem;
+  }
 }
