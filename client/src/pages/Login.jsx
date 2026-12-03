@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import '../styles/Login.css';
 
 export default function Login({ onSuccess }) {
+  const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -33,6 +34,8 @@ export default function Login({ onSuccess }) {
       if (onSuccess) {
         onSuccess(data.user);
       }
+
+      navigate('/');
     } catch (err) {
       setError('Network error while contacting /api/login.php.');
     } finally {

@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import '../styles/Register.css';
 
 export default function Register({ onSuccess }) {
+  const navigate = useNavigate();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -41,6 +42,8 @@ export default function Register({ onSuccess }) {
       if (onSuccess) {
         onSuccess(data.user);
       }
+
+      navigate('/');
     } catch (err) {
       setError('Network error while contacting /api/register.php.');
     } finally {
