@@ -166,7 +166,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  flex-wrap: wrap;
+  gap: 14px;
   margin-bottom: 18px;
 }
 
@@ -174,6 +175,60 @@
   font-size: 1.8rem;
   font-weight: 600;
   color: var(--text-primary);
+}
+
+.listings-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.listings-search {
+  display: flex;
+  align-items: center;
+  width: 215px;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.listings-search:focus-within {
+  border-color: var(--accent-olive);
+  box-shadow: 0 0 0 3px rgba(102, 115, 78, 0.12);
+}
+
+.listings-search-input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  padding: 6px 10px;
+  font-size: 0.84rem;
+  color: var(--text-primary);
+}
+
+.listings-search-input::placeholder {
+  color: var(--text-muted);
+}
+
+.listings-search-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 31px;
+  background-color: var(--accent-olive);
+  color: #ffffff;
+  flex-shrink: 0;
+  transition: background-color 0.15s ease;
+}
+
+.listings-search-btn:hover {
+  background-color: var(--accent-olive-hover);
 }
 
 .listings-sort {
