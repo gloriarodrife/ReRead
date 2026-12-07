@@ -20,7 +20,7 @@ try {
     $stmt = $pdo->query(
         'SELECT id, seller_id, title, subtitle, author, isbn_13, isbn_10, publisher,
                 publication_year, edition, language, genre, format, pages,
-                book_condition, price, stock, status, description, cover_image_url
+                book_condition, location, price, stock, status, description, cover_image_url
          FROM books
          ORDER BY id ASC'
     );
