@@ -1,4 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import BookCard from '../components/BookCard.jsx';
+import { fetchBooks } from '../services/api.js';
 import '../styles/Home.css';
 
 const subjectsWCC = [
@@ -90,6 +92,34 @@ export default function Home() {
   });
   const [sortBy, setSortBy] = useState('featured');
   const [searchQuery, setSearchQuery] = useState('');
+  const [books, setBooks] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    let active = true;
+
+    fetchBooks()
+      .then((data) => {
+        if (active) {
+          setBooks(data);
+        }
+      })
+      .catch((err) => {
+        if (active) {
+          setError(err.message || 'Could not load books.');
+        }
+      })
+      .finally(() => {
+        if (active) {
+          setLoading(false);
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const handleSearch = (e) => {
     e.preventDefault();
@@ -225,12 +255,25 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="listings-grid">
-            {/* Placeholder slots until BookCard component is added */}
-            {[1, 2, 3, 4, 5, 6].map((slot) => (
-              <div key={slot} className="listing-placeholder" aria-hidden="true" />
-            ))}
-          </div>
+          {loading ? (
+            <div className="listings-grid">
+              {[1, 2, 3, 4, 5, 6].map((slot) => (
+                <div key={slot} className="listing-placeholder" aria-hidden="true" />
+              ))}
+            </div>
+          ) : error ? (
+            <div className="listings-empty" role="alert">
+              {error}
+            </div>
+          ) : books.length === 0 ? (
+            <div className="listings-empty">No books available yet.</div>
+          ) : (
+            <div className="listings-grid">
+              {books.map((book) => (
+                <BookCard key={book.id} book={book} />
+              ))}
+            </div>
+          )}
         </section>
       </section>
     </main>
