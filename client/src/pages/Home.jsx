@@ -101,6 +101,17 @@ function filterByLocation(books, selectedLocations) {
   return books.filter((book) => matchesOption(book.location, selectedLocations));
 }
 
+function filterBySearch(books, searchQuery) {
+  const query = searchQuery.trim().toLowerCase();
+  if (!query) return books;
+
+  return books.filter((book) => {
+    const title = (book.title || '').toLowerCase();
+    const author = (book.author || '').toLowerCase();
+    return title.includes(query) || author.includes(query);
+  });
+}
+
 export default function Home() {
   const [openGroups, setOpenGroups] = useState({
     subjects: false,
@@ -164,6 +175,7 @@ export default function Home() {
   let filteredBooks = filterBySubjects(books, selectedFilters.subjects);
   filteredBooks = filterByCondition(filteredBooks, selectedFilters.condition);
   filteredBooks = filterByLocation(filteredBooks, selectedFilters.location);
+  filteredBooks = filterBySearch(filteredBooks, searchQuery);
 
   return (
     <main className="home-main container">
