@@ -112,6 +112,16 @@ function filterBySearch(books, searchQuery) {
   });
 }
 
+function sortBooks(books, sortBy) {
+  if (sortBy === 'price-asc') {
+    return [...books].sort((a, b) => Number(a.price) - Number(b.price));
+  }
+  if (sortBy === 'price-desc') {
+    return [...books].sort((a, b) => Number(b.price) - Number(a.price));
+  }
+  return books;
+}
+
 export default function Home() {
   const [openGroups, setOpenGroups] = useState({
     subjects: false,
@@ -176,6 +186,7 @@ export default function Home() {
   filteredBooks = filterByCondition(filteredBooks, selectedFilters.condition);
   filteredBooks = filterByLocation(filteredBooks, selectedFilters.location);
   filteredBooks = filterBySearch(filteredBooks, searchQuery);
+  filteredBooks = sortBooks(filteredBooks, sortBy);
 
   return (
     <main className="home-main container">
