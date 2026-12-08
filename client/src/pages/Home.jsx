@@ -96,6 +96,11 @@ function filterByCondition(books, selectedConditions) {
   return books.filter((book) => matchesOption(book.book_condition, selectedConditions));
 }
 
+function filterByLocation(books, selectedLocations) {
+  if (selectedLocations.length === 0) return books;
+  return books.filter((book) => matchesOption(book.location, selectedLocations));
+}
+
 export default function Home() {
   const [openGroups, setOpenGroups] = useState({
     subjects: false,
@@ -158,6 +163,7 @@ export default function Home() {
 
   let filteredBooks = filterBySubjects(books, selectedFilters.subjects);
   filteredBooks = filterByCondition(filteredBooks, selectedFilters.condition);
+  filteredBooks = filterByLocation(filteredBooks, selectedFilters.location);
 
   return (
     <main className="home-main container">
