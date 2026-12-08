@@ -79,6 +79,18 @@ const FILTER_GROUPS = [
   { key: 'location', label: 'Location', options: LOCATION_OPTIONS, scrollable: false },
 ];
 
+function matchesOption(bookValue, selectedOptions) {
+  const normalizedValue = (bookValue || '').trim().toLowerCase();
+  return selectedOptions.some(
+    (option) => option.trim().toLowerCase() === normalizedValue
+  );
+}
+
+function filterBySubjects(books, selectedSubjects) {
+  if (selectedSubjects.length === 0) return books;
+  return books.filter((book) => matchesOption(book.genre, selectedSubjects));
+}
+
 export default function Home() {
   const [openGroups, setOpenGroups] = useState({
     subjects: false,
@@ -138,6 +150,8 @@ export default function Home() {
       return { ...prev, [groupKey]: next };
     });
   };
+
+  const filteredBooks = filterBySubjects(books, selectedFilters.subjects);
 
   return (
     <main className="home-main container">
@@ -267,9 +281,11 @@ export default function Home() {
             </div>
           ) : books.length === 0 ? (
             <div className="listings-empty">No books available yet.</div>
+          ) : filteredBooks.length === 0 ? (
+            <div className="listings-empty">No books match the selected filters.</div>
           ) : (
             <div className="listings-grid">
-              {books.map((book) => (
+              {filteredBooks.map((book) => (
                 <BookCard key={book.id} book={book} />
               ))}
             </div>
