@@ -79,6 +79,49 @@ const FILTER_GROUPS = [
   { key: 'location', label: 'Location', options: LOCATION_OPTIONS, scrollable: false },
 ];
 
+function matchesOption(bookValue, selectedOptions) {
+  const normalizedValue = (bookValue || '').trim().toLowerCase();
+  return selectedOptions.some(
+    (option) => option.trim().toLowerCase() === normalizedValue
+  );
+}
+
+function filterBySubjects(books, selectedSubjects) {
+  if (selectedSubjects.length === 0) return books;
+  return books.filter((book) => matchesOption(book.genre, selectedSubjects));
+}
+
+function filterByCondition(books, selectedConditions) {
+  if (selectedConditions.length === 0) return books;
+  return books.filter((book) => matchesOption(book.book_condition, selectedConditions));
+}
+
+function filterByLocation(books, selectedLocations) {
+  if (selectedLocations.length === 0) return books;
+  return books.filter((book) => matchesOption(book.location, selectedLocations));
+}
+
+function filterBySearch(books, searchQuery) {
+  const query = searchQuery.trim().toLowerCase();
+  if (!query) return books;
+
+  return books.filter((book) => {
+    const title = (book.title || '').toLowerCase();
+    const author = (book.author || '').toLowerCase();
+    return title.includes(query) || author.includes(query);
+  });
+}
+
+function sortBooks(books, sortBy) {
+  if (sortBy === 'price-asc') {
+    return [...books].sort((a, b) => Number(a.price) - Number(b.price));
+  }
+  if (sortBy === 'price-desc') {
+    return [...books].sort((a, b) => Number(b.price) - Number(a.price));
+  }
+  return books;
+}
+
 export default function Home() {
   const [openGroups, setOpenGroups] = useState({
     subjects: false,
@@ -138,6 +181,12 @@ export default function Home() {
       return { ...prev, [groupKey]: next };
     });
   };
+
+  let filteredBooks = filterBySubjects(books, selectedFilters.subjects);
+  filteredBooks = filterByCondition(filteredBooks, selectedFilters.condition);
+  filteredBooks = filterByLocation(filteredBooks, selectedFilters.location);
+  filteredBooks = filterBySearch(filteredBooks, searchQuery);
+  filteredBooks = sortBooks(filteredBooks, sortBy);
 
   return (
     <main className="home-main container">
@@ -267,9 +316,11 @@ export default function Home() {
             </div>
           ) : books.length === 0 ? (
             <div className="listings-empty">No books available yet.</div>
+          ) : filteredBooks.length === 0 ? (
+            <div className="listings-empty">No books match the selected filters.</div>
           ) : (
             <div className="listings-grid">
-              {books.map((book) => (
+              {filteredBooks.map((book) => (
                 <BookCard key={book.id} book={book} />
               ))}
             </div>
