@@ -26,7 +26,7 @@ export default function Login({ onSuccess }) {
 
       const data = await response.json();
 
-      if (!response.ok) {
+      if (!response.ok || data.ok === false) {
         setError(data.error || 'Login failed.');
         return;
       }
@@ -35,7 +35,7 @@ export default function Login({ onSuccess }) {
         onSuccess(data.user);
       }
 
-      navigate('/');
+      navigate('/profile', { replace: true });
     } catch (err) {
       setError('Network error while contacting /api/login.php.');
     } finally {
