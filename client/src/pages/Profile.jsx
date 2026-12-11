@@ -1,0 +1,254 @@
+import { useEffect, useState } from 'react';
+import MyPurchases from '../components/profile/MyPurchases';
+import MySales from '../components/profile/MySales';
+import BookRequests from '../components/profile/BookRequests';
+import Messages from '../components/profile/Messages';
+import ProfileSettings from '../components/profile/ProfileSettings';
+import '../styles/Profile.css';
+
+const API_BASE = '/api';
+
+const FALLBACK_USER = {
+  id: null,
+  name: 'Jose',
+  university: 'SUNY Westchester',
+  email: '',
+  bio: '',
+  rating: 5,
+  avatar: '',
+};
+
+export default function Profile({ currentUser, onSuccess }) {
+  const [activeTab, setActiveTab] = useState('sales');
+  const [profileUser, setProfileUser] = useState(currentUser || FALLBACK_USER);
+  const [purchasesCount, setPurchasesCount] = useState(0);
+  const [salesCount, setSalesCount] = useState(0);
+  const [requestsCount, setRequestsCount] = useState(0);
+  const [threads, setThreads] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    if (currentUser) {
+      setProfileUser((prev) => ({ ...prev, ...currentUser }));
+    }
+  }, [currentUser]);
+
+  useEffect(() => {
+    let ignore = false;
+
+    const loadProfileUser = async () => {
+      setLoading(true);
+      setError('');
+
+      try {
+        const profileRes = await fetch(`${API_BASE}/profile.php`, {
+          credentials: 'include',
+        });
+
+        if (ignore) return;
+
+        if (profileRes.ok) {
+          const profileData = await profileRes.json();
+          const resolvedUser = profileData.user || profileData;
+          if (resolvedUser && (resolvedUser.name || resolvedUser.id)) {
+            setProfileUser((prev) => ({
+              ...prev,
+              ...resolvedUser,
+              rating: Number(resolvedUser.rating ?? prev.rating ?? 5),
+            }));
+          }
+        }
+      } catch {
+        if (!ignore) {
+          setError('Unable to load profile data from the database.');
+        }
+      } finally {
+        if (!ignore) {
+          setLoading(false);
+        }
+      }
+    };
+
+    loadProfileUser();
+
+    return () => {
+      ignore = true;
+    };
+  }, [currentUser]);
+
+  const handleSendMessage = async (threadIndex, text) => {
+    const thread = threads[threadIndex];
+    if (!thread || !text.trim()) return;
+
+    const optimisticMessage = {
+      id: Date.now(),
+      sender: 'me',
+      text: text.trim(),
+    };
+
+    setThreads((prev) =>
+      prev.map((item, idx) =>
+        idx === threadIndex
+          ? { ...item, messages: [...(item.messages || []), optimisticMessage] }
+          : item
+      )
+    );
+  };
+
+  const handleSaveSettings = async (updatedFields) => {
+    const res = await fetch(`${API_BASE}/profile.php`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({
+        display_name: updatedFields.fullName ?? updatedFields.display_name ?? profileUser.name,
+        university: updatedFields.university ?? profileUser.university ?? '',
+        campus_email: updatedFields.email ?? updatedFields.campus_email ?? profileUser.email ?? '',
+        bio: updatedFields.bio ?? profileUser.bio ?? '',
+        notify_book_requests: updatedFields.notify_book_requests ?? false,
+      }),
+    });
+
+    if (!res.ok) {
+      throw new Error('Failed to save profile settings');
+    }
+
+    const saved = await res.json();
+    const nextUser = {
+      ...profileUser,
+      ...updatedFields,
+      ...(saved.user || {}),
+      name: saved.user?.name ?? updatedFields.fullName ?? profileUser.name,
+    };
+
+    setProfileUser(nextUser);
+    if (typeof onSuccess === 'function') {
+      onSuccess(nextUser);
+    }
+  };
+
+  const ratingValue = Math.max(
+    0,
+    Math.min(5, Math.round(Number(profileUser.rating) || 5))
+  );
+
+  return (
+    <div className="profile-page home-main">
+      {/* Hero Banner matching Home */}
+      <section className="hero-section">
+        <div className="profile-hero-container">
+          <div className="hero-banner profile-hero-banner">
+            <div className="profile-identity">
+              {profileUser.avatar && (
+                <img
+                  src={profileUser.avatar}
+                  alt={profileUser.name}
+                  className="profile-avatar"
+                />
+              )}
+              <div className="hero-content">
+                <h1 className="hero-title profile-name">{profileUser.name}</h1>
+                <p className="hero-subtitle profile-university">
+                  {profileUser.university || 'SUNY Westchester'}
+                </p>
+                <div
+                  className="profile-stars"
+                  aria-label={`Rated ${ratingValue} out of 5 stars`}
+                >
+                  {'★'.repeat(ratingValue)}
+                  {'☆'.repeat(5 - ratingValue)}
+                </div>
+              </div>
+            </div>
+
+            <div className="hero-illustration" aria-hidden="true">
+              <div className="illustration-badge">
+                <span>📚</span>
+                <p>Campus Book Exchange</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Tabs Navigation */}
+      <nav className="profile-tabs-bar" aria-label="Profile sections">
+        <div className="profile-tabs-container">
+          <button
+            type="button"
+            className={`profile-tab ${activeTab === 'purchases' ? 'active' : ''}`}
+            onClick={() => setActiveTab('purchases')}
+          >
+            My Purchases ({purchasesCount})
+          </button>
+          <button
+            type="button"
+            className={`profile-tab ${activeTab === 'sales' ? 'active' : ''}`}
+            onClick={() => setActiveTab('sales')}
+          >
+            My Sales ({salesCount})
+          </button>
+          <button
+            type="button"
+            className={`profile-tab ${activeTab === 'requests' ? 'active' : ''}`}
+            onClick={() => setActiveTab('requests')}
+          >
+            Book Requests ({requestsCount})
+          </button>
+          <button
+            type="button"
+            className={`profile-tab ${activeTab === 'messages' ? 'active' : ''}`}
+            onClick={() => setActiveTab('messages')}
+          >
+            Messages ({threads.length})
+          </button>
+          <button
+            type="button"
+            className={`profile-tab ${activeTab === 'settings' ? 'active' : ''}`}
+            onClick={() => setActiveTab('settings')}
+          >
+            Settings
+          </button>
+        </div>
+      </nav>
+
+      {/* Dynamic Tab Content */}
+      <main className="profile-content-container">
+        {error && <div className="listings-empty">{error}</div>}
+
+        {loading && activeTab !== 'settings' ? (
+          <div className="listings-grid">
+            <div className="listing-placeholder" />
+            <div className="listing-placeholder" />
+            <div className="listing-placeholder" />
+          </div>
+        ) : (
+          <>
+            <div style={{ display: activeTab === 'purchases' ? 'block' : 'none' }}>
+              <MyPurchases onCountChange={setPurchasesCount} />
+            </div>
+            <div style={{ display: activeTab === 'sales' ? 'block' : 'none' }}>
+              <MySales onCountChange={setSalesCount} />
+            </div>
+            <div style={{ display: activeTab === 'requests' ? 'block' : 'none' }}>
+              <BookRequests onCountChange={setRequestsCount} />
+            </div>
+            {activeTab === 'messages' && (
+              <Messages
+                threads={threads}
+                onSendMessage={handleSendMessage}
+              />
+            )}
+            {activeTab === 'settings' && (
+              <ProfileSettings
+                user={profileUser}
+                onSave={handleSaveSettings}
+              />
+            )}
+          </>
+        )}
+      </main>
+    </div>
+  );
+}

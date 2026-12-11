@@ -13,10 +13,10 @@ export default function Navbar({ currentUser }) {
 
         {currentUser && (
           <div className="navbar-actions">
-            <div className="navbar-user-badge" title={currentUser.email}>
+            <Link to="/profile" className="navbar-user-badge" title={currentUser.email}>
               <span className="navbar-avatar">{userInitial}</span>
               <span>{currentUser.name}</span>
-            </div>
+            </Link>
           </div>
         )}
       </div>
