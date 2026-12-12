@@ -20,6 +20,40 @@ require __DIR__ . '/db.php';
 $tag = $_GET['tag'] ?? '';
 
 try {
+    if (isset($_GET['id'])) {
+        $bookId = filter_var($_GET['id'], FILTER_VALIDATE_INT);
+        if ($bookId === false || $bookId <= 0) {
+            http_response_code(400);
+            echo json_encode(['error' => 'Invalid book ID']);
+            exit;
+        }
+
+        $stmt = $pdo->prepare(
+            'SELECT b.id, b.seller_id, u.name AS seller_name, b.title, b.subtitle, b.author,
+                    b.isbn_13, b.isbn_10, b.publisher, b.publication_year, b.edition,
+                    b.language, b.genre, b.format, b.pages, b.book_condition, b.location,
+                    b.price, b.stock, b.status, b.description, b.cover_image_url
+             FROM books b
+             LEFT JOIN users u ON b.seller_id = u.id
+             WHERE b.id = :id
+             LIMIT 1'
+        );
+        $stmt->execute([':id' => $bookId]);
+        $book = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if (!$book) {
+            http_response_code(404);
+            echo json_encode(['error' => 'Book not found']);
+            exit;
+        }
+
+        echo json_encode([
+            'ok' => true,
+            'book' => $book,
+        ]);
+        exit;
+    }
+
     if ($tag === 'mypurchases') {
         if (empty($_SESSION['user_id'])) {
             http_response_code(401);
@@ -49,7 +83,6 @@ try {
         ]);
         exit;
     }
-
     if ($tag === 'mysales') {
         if (empty($_SESSION['user_id'])) {
             http_response_code(401);
@@ -129,11 +162,13 @@ try {
     
 
     $stmt = $pdo->query(
-        'SELECT id, seller_id, title, subtitle, author, isbn_13, isbn_10, publisher,
-                publication_year, edition, language, genre, format, pages,
-                book_condition, location, price, stock, status, description, cover_image_url
-         FROM books
-         ORDER BY id ASC'
+        'SELECT b.id, b.seller_id, u.name AS seller_name, b.title, b.subtitle, b.author,
+                b.isbn_13, b.isbn_10, b.publisher, b.publication_year, b.edition,
+                b.language, b.genre, b.format, b.pages, b.book_condition, b.location,
+                b.price, b.stock, b.status, b.description, b.cover_image_url
+         FROM books b
+         LEFT JOIN users u ON b.seller_id = u.id
+         ORDER BY b.id ASC'
     );
     $books = $stmt->fetchAll(PDO::FETCH_ASSOC);
 

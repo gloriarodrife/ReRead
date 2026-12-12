@@ -12,6 +12,20 @@ export async function fetchBooks() {
   return data.books || [];
 }
 
+export async function fetchBookById(id) {
+  const response = await fetch(`/api/books.php?id=${encodeURIComponent(id)}`, {
+    credentials: 'include',
+  });
+
+  const data = await response.json();
+
+  if (!response.ok || !data.ok) {
+    throw new Error(data.error || 'Failed to load book details.');
+  }
+
+  return data.book;
+}
+
 export async function fetchMyPurchases() {
   const response = await fetch('/api/books.php?tag=mypurchases', {
     credentials: 'include',
