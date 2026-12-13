@@ -46,15 +46,51 @@ export default function SellerProfile() {
   if (loading) {
     return (
       <div className="profile-page home-main">
-        <main className="container profile-content-container">
-          <Link to="/" className="book-detail-back">
-            ← Back to listings
-          </Link>
-          <div className="listings-grid">
-            {[1, 2, 3].map((slot) => (
-              <div key={slot} className="listing-placeholder" aria-hidden="true" />
-            ))}
+        <section className="hero-section">
+          <div className="container">
+            <div className="hero-banner profile-hero-banner">
+              <div className="profile-identity">
+                <div className="hero-content">
+                  <Link to="/" className="book-detail-back">
+                    ← Back to listings
+                  </Link>
+                  <h1 className="hero-title profile-name">Loading seller...</h1>
+                  <p className="hero-subtitle profile-university">&nbsp;</p>
+                </div>
+              </div>
+
+              <div className="hero-illustration" aria-hidden="true">
+                <div className="illustration-badge">
+                  <span>📚</span>
+                  <p>Campus Book Exchange</p>
+                </div>
+              </div>
+            </div>
           </div>
+        </section>
+
+        <nav className="profile-tabs-bar" aria-label="Seller profile sections">
+          <div className="container profile-tabs-container">
+            <button type="button" className="profile-tab active" disabled>
+              Books Offered
+            </button>
+            <button type="button" className="profile-tab" disabled>
+              Books Sold
+            </button>
+          </div>
+        </nav>
+
+        <main className="container profile-content-container">
+          <section className="profile-section" aria-label="Loading books">
+            <div className="listings-header">
+              <h2 className="listings-title">Books Offered</h2>
+            </div>
+            <div className="listings-grid">
+              {[1, 2, 3, 4].map((slot) => (
+                <div key={slot} className="listing-placeholder" aria-hidden="true" />
+              ))}
+            </div>
+          </section>
         </main>
       </div>
     );
