@@ -28,6 +28,20 @@ export async function fetchBookById(id) {
   return data.book;
 }
 
+export async function fetchSellerProfile(sellerId) {
+  const response = await fetch(`${API_BASE}/seller.php?id=${encodeURIComponent(sellerId)}`, {
+    credentials: 'include',
+  });
+
+  const data = await response.json();
+
+  if (!response.ok || !data.ok) {
+    throw new Error(data.error || 'Failed to load seller profile.');
+  }
+
+  return data;
+}
+
 export async function fetchMyPurchases() {
   const response = await fetch(`${API_BASE}/books.php?tag=mypurchases`, {
     credentials: 'include',
