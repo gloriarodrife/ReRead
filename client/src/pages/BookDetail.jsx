@@ -156,12 +156,45 @@ export default function BookDetail({ currentUser }) {
   if (loading) {
     return (
       <main className="book-detail-page">
-        <div className="container">
-          <Link to="/" className="book-detail-back">
-            ← Back to listings
-          </Link>
-          <div className="book-detail-state">Loading book details...</div>
-        </div>
+        <section className="book-detail-hero">
+          <div className="container">
+            <Link to="/" className="book-detail-back">
+              ← Back to listings
+            </Link>
+
+            <div className="book-detail-hero-grid" aria-busy="true" aria-label="Loading book details">
+              <div className="book-detail-media">
+                <div className="book-detail-fallback" aria-hidden="true" />
+              </div>
+
+              <div className="book-detail-info">
+                <div className="book-skeleton-line book-skeleton-badge" />
+                <div className="book-skeleton-line book-skeleton-title" />
+                <div className="book-skeleton-line book-skeleton-subtitle" />
+                <div className="book-skeleton-line book-skeleton-text" />
+                <div className="book-skeleton-line book-skeleton-price" />
+                <div className="book-detail-actions">
+                  <div className="book-skeleton-btn" />
+                  <div className="book-skeleton-btn" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="book-detail-breakdown">
+          <div className="container">
+            <div className="book-skeleton-line book-skeleton-heading" />
+            <div className="breakdown-rows">
+              {[1, 2, 3, 4, 5, 6].map((slot) => (
+                <div key={slot} className="breakdown-row">
+                  <div className="book-skeleton-line book-skeleton-row-label" />
+                  <div className="book-skeleton-line book-skeleton-row-value" />
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
       </main>
     );
   }
