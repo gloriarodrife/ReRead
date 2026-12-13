@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
-import { fetchBookById } from '../services/api.js';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { createBookRequest, fetchBookById, sendMessageApi } from '../services/api.js';
 import '../styles/BookDetail.css';
 
 function formatPrice(price) {
@@ -101,18 +101,35 @@ function DetailIcon({ name }) {
   }
 }
 
-export default function BookDetail() {
+export default function BookDetail({ currentUser }) {
   const { id } = useParams();
+  const navigate = useNavigate();
   const [book, setBook] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [imgError, setImgError] = useState(false);
+
+  const [requesting, setRequesting] = useState(false);
+  const [requestSuccess, setRequestSuccess] = useState('');
+  const [requestError, setRequestError] = useState('');
+
+  const [showMessageBox, setShowMessageBox] = useState(false);
+  const [messageText, setMessageText] = useState('');
+  const [sendingMessage, setSendingMessage] = useState(false);
+  const [messageSuccess, setMessageSuccess] = useState('');
+  const [messageError, setMessageError] = useState('');
 
   useEffect(() => {
     let active = true;
     setLoading(true);
     setError('');
     setImgError(false);
+    setRequestSuccess('');
+    setRequestError('');
+    setShowMessageBox(false);
+    setMessageText('');
+    setMessageSuccess('');
+    setMessageError('');
 
     fetchBookById(id)
       .then((data) => {
@@ -233,6 +250,191 @@ export default function BookDetail() {
               )}
 
               <div className="book-detail-price">{formatPrice(book.price)}</div>
+
+              {(() => {
+                const isOwnBook =
+                  currentUser && book.seller_id && Number(currentUser.id) === Number(book.seller_id);
+                const isSold =
+                  book.status?.toLowerCase() === 'sold' ||
+                  (book.stock !== null && book.stock !== undefined && Number(book.stock) <= 0);
+
+                if (isOwnBook) {
+                  return <p className="book-detail-own-note">This is your listing.</p>;
+                }
+
+                const handleRequestBook = async () => {
+                  if (!currentUser) {
+                    navigate('/login', { state: { from: `/books/${book.id}` } });
+                    return;
+                  }
+                  setRequesting(true);
+                  setRequestError('');
+                  setRequestSuccess('');
+                  try {
+                    await createBookRequest(book.id);
+                    setRequestSuccess('Book request sent! You can track it in your Profile.');
+                  } catch (err) {
+                    setRequestError(err.message || 'Could not send book request.');
+                  } finally {
+                    setRequesting(false);
+                  }
+                };
+
+                const handleToggleMessage = () => {
+                  if (!currentUser) {
+                    navigate('/login', { state: { from: `/books/${book.id}` } });
+                    return;
+                  }
+                  setShowMessageBox((prev) => !prev);
+                  setMessageError('');
+                  setMessageSuccess('');
+                };
+
+                const handleSendMessage = async (e) => {
+                  e.preventDefault();
+                  const trimmed = messageText.trim();
+                  if (!trimmed || !book.seller_id) return;
+
+                  setSendingMessage(true);
+                  setMessageError('');
+                  setMessageSuccess('');
+                  try {
+                    await sendMessageApi({
+                      recipientId: book.seller_id,
+                      bookId: book.id,
+                      message: trimmed,
+                    });
+                    setMessageText('');
+                    setShowMessageBox(false);
+                    setMessageSuccess('Message sent to the seller!');
+                  } catch (err) {
+                    setMessageError(err.message || 'Could not send message.');
+                  } finally {
+                    setSendingMessage(false);
+                  }
+                };
+
+                return (
+                  <div className="book-detail-actions-wrap">
+                    <div className="book-detail-actions">
+                      <button
+                        type="button"
+                        className="book-action-btn book-action-primary"
+                        onClick={handleRequestBook}
+                        disabled={isSold || requesting || Boolean(requestSuccess)}
+                      >
+                        {isSold
+                          ? 'Sold Out'
+                          : requesting
+                            ? 'Sending Request...'
+                            : requestSuccess
+                              ? 'Request Sent'
+                              : 'Request Book'}
+                      </button>
+
+                      {book.seller_id && (
+                        <button
+                          type="button"
+                          className="book-action-btn book-action-secondary"
+                          onClick={handleToggleMessage}
+                        >
+                          {showMessageBox ? 'Cancel' : 'Message Seller'}
+                        </button>
+                      )}
+                    </div>
+
+                    {!currentUser && (
+                      <p className="book-detail-login-hint">
+                        Log in required to request a book or message the seller.
+                      </p>
+                    )}
+
+                    {requestSuccess && (
+                      <p className="book-detail-feedback book-detail-feedback-success" role="status">
+                        {requestSuccess}{' '}
+                        <Link to="/profile" className="book-detail-feedback-link">
+                          View in Profile
+                        </Link>
+                      </p>
+                    )}
+                    {requestError && (
+                      <p className="book-detail-feedback book-detail-feedback-error" role="alert">
+                        {requestError}
+                      </p>
+                    )}
+                    {messageSuccess && (
+                      <p className="book-detail-feedback book-detail-feedback-success" role="status">
+                        {messageSuccess}
+                      </p>
+                    )}
+
+                    {showMessageBox && (
+                      <div
+                        className="book-modal-backdrop"
+                        role="dialog"
+                        aria-modal="true"
+                        aria-labelledby="message-modal-title"
+                        onClick={() => setShowMessageBox(false)}
+                      >
+                        <div
+                          className="book-modal"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <div className="book-modal-header">
+                            <div>
+                              <h2 id="message-modal-title" className="book-modal-title">
+                                Message {book.seller_name || 'Seller'}
+                              </h2>
+                              <p className="book-modal-subtitle">About: {book.title}</p>
+                            </div>
+                            <button
+                              type="button"
+                              className="book-modal-close"
+                              aria-label="Close message dialog"
+                              onClick={() => setShowMessageBox(false)}
+                            >
+                              ×
+                            </button>
+                          </div>
+
+                          <form className="book-message-form" onSubmit={handleSendMessage}>
+                            <textarea
+                              className="book-message-input"
+                              rows={4}
+                              placeholder={`Write a message to ${book.seller_name || 'the seller'}...`}
+                              value={messageText}
+                              onChange={(e) => setMessageText(e.target.value)}
+                              autoFocus
+                              required
+                            />
+                            {messageError && (
+                              <p className="book-detail-feedback book-detail-feedback-error" role="alert">
+                                {messageError}
+                              </p>
+                            )}
+                            <div className="book-message-form-actions">
+                              <button
+                                type="button"
+                                className="book-action-btn book-action-secondary"
+                                onClick={() => setShowMessageBox(false)}
+                              >
+                                Cancel
+                              </button>
+                              <button
+                                type="submit"
+                                className="book-action-btn book-action-primary"
+                                disabled={sendingMessage || !messageText.trim()}
+                              >
+                                {sendingMessage ? 'Sending...' : 'Send Message'}
+                              </button>
+                            </div>
+                          </form>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                );
+              })()}
             </div>
           </div>
         </div>
