@@ -513,3 +513,77 @@
     grid-template-columns: 1fr;
   }
 }
+
+.request-card-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.request-card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+}
+
+.request-direction {
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.request-status-pending {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.request-status-accepted {
+  background: var(--badge-active-bg);
+  color: var(--badge-active-text);
+}
+
+.request-status-rejected {
+  background: var(--badge-sold-bg);
+  color: var(--badge-sold-text);
+}
+
+.request-card-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.request-btn {
+  flex: 1;
+  padding: 0.45rem 0.75rem;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: opacity 0.15s ease, background-color 0.15s ease;
+}
+
+.request-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.request-btn-accept {
+  background-color: var(--olive-primary);
+  color: #ffffff;
+}
+
+.request-btn-accept:hover:not(:disabled) {
+  background-color: var(--olive-dark);
+}
+
+.request-btn-reject {
+  background-color: #ffffff;
+  color: var(--badge-sold-text);
+  border-color: var(--badge-sold-bg);
+}
+
+.request-btn-reject:hover:not(:disabled) {
+  background-color: var(--badge-sold-bg);
+}
