@@ -29,13 +29,8 @@
   padding: 2.25rem 1.5rem;
 }
 
-.profile-hero-container {
-  max-width: 1100px;
-  margin: 0 auto;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 1.5rem;
+.profile-hero-banner {
+  width: 100%;
 }
 
 .profile-identity {
@@ -73,9 +68,9 @@
 }
 
 .illustration-badge {
-  background: rgba(255, 255, 255, 0.55);
-  padding: 1rem 1.5rem;
-  border-radius: 16px;
+  background: rgba(102, 115, 78, 0.14);
+  padding: 1.15rem 1.65rem;
+  border-radius: 20px;
   text-align: center;
   font-size: 0.9rem;
   font-weight: 600;
@@ -94,9 +89,6 @@
 }
 
 .profile-tabs-container {
-  max-width: 1100px;
-  margin: 0 auto;
-  padding: 0 1.5rem;
   display: flex;
   gap: 2rem;
   overflow-x: auto;
@@ -126,9 +118,8 @@
 }
 
 .profile-content-container {
-  max-width: 1100px;
-  margin: 0 auto;
-  padding: 2rem 1.5rem 4rem;
+  padding-top: 2rem;
+  padding-bottom: 4rem;
 }
 
 .section-header h2 {
@@ -503,7 +494,7 @@
 }
 
 @media (max-width: 768px) {
-  .profile-hero-container,
+  .profile-hero-banner,
   .horizontal-item-card {
     flex-direction: column;
     align-items: flex-start;
@@ -586,4 +577,26 @@
 
 .request-btn-reject:hover:not(:disabled) {
   background-color: var(--badge-sold-bg);
+}
+
+.profile-section .listings-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+@media (max-width: 1024px) {
+  .profile-section .listings-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .profile-section .listings-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .profile-section .listings-grid {
+    grid-template-columns: 1fr;
+  }
 }
