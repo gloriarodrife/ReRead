@@ -27,16 +27,15 @@ export default function BookCard({ book, footer = null }) {
             <span className="book-card-fallback-icon">Book</span>
           </div>
         )}
-
-        {book.book_condition && (
-          <span className="book-card-condition">{book.book_condition}</span>
-        )}
       </div>
 
       <div className="book-card-body">
-        {book.genre && (
+        {(book.genre || book.book_condition) && (
           <div className="book-card-meta">
-            <span className="book-card-genre">{book.genre}</span>
+            <span className="book-card-genre">{book.genre || ''}</span>
+            {book.book_condition && (
+              <span className="book-card-condition">{book.book_condition}</span>
+            )}
           </div>
         )}
 
