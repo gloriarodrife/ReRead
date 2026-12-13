@@ -84,6 +84,40 @@ export async function fetchBookRequests() {
   return data.books || [];
 }
 
+export async function createBookRequest(bookId) {
+  const response = await fetch(`${API_BASE}/book_requests.php`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    credentials: 'include',
+    body: JSON.stringify({ book_id: bookId }),
+  });
+
+  const data = await response.json();
+
+  if (!response.ok || !data.ok) {
+    throw new Error(data.error || 'Failed to submit book request.');
+  }
+
+  return data;
+}
+
+export async function respondToBookRequest(requestId, action) {
+  const response = await fetch(`${API_BASE}/book_requests.php`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    credentials: 'include',
+    body: JSON.stringify({ request_id: requestId, action }),
+  });
+
+  const data = await response.json();
+
+  if (!response.ok || !data.ok) {
+    throw new Error(data.error || 'Failed to update book request.');
+  }
+
+  return data;
+}
+
 export async function fetchMessageThreads() {
   const response = await fetch(`${API_BASE}/messages.php`, {
     credentials: 'include',
