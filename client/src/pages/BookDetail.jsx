@@ -208,14 +208,19 @@ export default function BookDetail() {
               {(book.genre || book.seller_name) && (
                 <div className="book-detail-badges">
                   {book.genre && <span className="detail-badge detail-badge-olive">{book.genre}</span>}
-                  {book.seller_name && (
-                    <Link
-                      to={`/users/${book.seller_id}`}
-                      className="detail-badge detail-badge-seller"
-                    >
-                      Sold by <strong>{book.seller_name}</strong>
-                    </Link>
-                  )}
+                  {book.seller_name &&
+                    (book.seller_id ? (
+                      <Link
+                        to={`/users/${book.seller_id}`}
+                        className="detail-badge detail-badge-seller"
+                      >
+                        Sold by <strong>{book.seller_name}</strong>
+                      </Link>
+                    ) : (
+                      <span className="detail-badge detail-badge-seller">
+                        Sold by <strong>{book.seller_name}</strong>
+                      </span>
+                    ))}
                 </div>
               )}
 
