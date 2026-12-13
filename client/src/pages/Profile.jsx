@@ -6,7 +6,7 @@ import Messages from '../components/profile/Messages';
 import ProfileSettings from '../components/profile/ProfileSettings';
 import '../styles/Profile.css';
 
-const API_BASE = '/api';
+const API_BASE = `${import.meta.env.BASE_URL}api`;
 
 const FALLBACK_USER = {
   id: null,

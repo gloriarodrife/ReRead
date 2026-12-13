@@ -15,7 +15,7 @@ export default function Login({ onSuccess }) {
     setLoading(true);
 
     try {
-      const response = await fetch('/api/login.php', {
+      const response = await fetch(`${import.meta.env.BASE_URL}api/login.php`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

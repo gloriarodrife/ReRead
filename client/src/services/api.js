@@ -1,5 +1,7 @@
+const API_BASE = `${import.meta.env.BASE_URL}api`;
+
 export async function fetchBooks() {
-  const response = await fetch('/api/books.php', {
+  const response = await fetch(`${API_BASE}/books.php`, {
     credentials: 'include',
   });
 
@@ -13,7 +15,7 @@ export async function fetchBooks() {
 }
 
 export async function fetchBookById(id) {
-  const response = await fetch(`/api/books.php?id=${encodeURIComponent(id)}`, {
+  const response = await fetch(`${API_BASE}/books.php?id=${encodeURIComponent(id)}`, {
     credentials: 'include',
   });
 
@@ -27,7 +29,7 @@ export async function fetchBookById(id) {
 }
 
 export async function fetchMyPurchases() {
-  const response = await fetch('/api/books.php?tag=mypurchases', {
+  const response = await fetch(`${API_BASE}/books.php?tag=mypurchases`, {
     credentials: 'include',
   });
 
@@ -41,7 +43,7 @@ export async function fetchMyPurchases() {
 }
 
 export async function fetchMySales() {
-  const response = await fetch('/api/books.php?tag=mysales', {
+  const response = await fetch(`${API_BASE}/books.php?tag=mysales`, {
     credentials: 'include',
   });
 
@@ -55,7 +57,7 @@ export async function fetchMySales() {
 }
 
 export async function fetchBookRequests() {
-  const response = await fetch('/api/books.php?tag=bookrequests', {
+  const response = await fetch(`${API_BASE}/books.php?tag=bookrequests`, {
     credentials: 'include',
   });
 
@@ -69,7 +71,7 @@ export async function fetchBookRequests() {
 }
 
 export async function fetchMessageThreads() {
-  const response = await fetch('/api/messages.php', {
+  const response = await fetch(`${API_BASE}/messages.php`, {
     credentials: 'include',
   });
 
@@ -83,7 +85,7 @@ export async function fetchMessageThreads() {
 }
 
 export async function sendMessageApi({ recipientId, bookId = null, message }) {
-  const response = await fetch('/api/messages.php', {
+  const response = await fetch(`${API_BASE}/messages.php`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     credentials: 'include',

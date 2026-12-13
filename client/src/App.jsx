@@ -12,7 +12,7 @@ export default function App() {
   const [currentUser, setCurrentUser] = useState(null);
 
   return (
-    <BrowserRouter>
+    <BrowserRouter basename={import.meta.env.BASE_URL}>
       <div>
         <Navbar currentUser={currentUser} />
 
