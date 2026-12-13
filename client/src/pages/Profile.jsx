@@ -4,6 +4,7 @@ import MySales from '../components/profile/MySales';
 import BookRequests from '../components/profile/BookRequests';
 import Messages from '../components/profile/Messages';
 import ProfileSettings from '../components/profile/ProfileSettings';
+import '../styles/Home.css';
 import '../styles/Profile.css';
 
 const API_BASE = `${import.meta.env.BASE_URL}api`;
@@ -137,7 +138,7 @@ export default function Profile({ currentUser, onSuccess }) {
     <div className="profile-page home-main">
       {/* Hero Banner matching Home */}
       <section className="hero-section">
-        <div className="profile-hero-container">
+        <div className="container">
           <div className="hero-banner profile-hero-banner">
             <div className="profile-identity">
               {profileUser.avatar && (
@@ -174,7 +175,7 @@ export default function Profile({ currentUser, onSuccess }) {
 
       {/* Tabs Navigation */}
       <nav className="profile-tabs-bar" aria-label="Profile sections">
-        <div className="profile-tabs-container">
+        <div className="container profile-tabs-container">
           <button
             type="button"
             className={`profile-tab ${activeTab === 'purchases' ? 'active' : ''}`}
@@ -214,39 +215,29 @@ export default function Profile({ currentUser, onSuccess }) {
       </nav>
 
       {/* Dynamic Tab Content */}
-      <main className="profile-content-container">
+      <main className="container profile-content-container">
         {error && <div className="listings-empty">{error}</div>}
 
-        {loading && activeTab !== 'settings' ? (
-          <div className="listings-grid">
-            <div className="listing-placeholder" />
-            <div className="listing-placeholder" />
-            <div className="listing-placeholder" />
-          </div>
-        ) : (
-          <>
-            <div style={{ display: activeTab === 'purchases' ? 'block' : 'none' }}>
-              <MyPurchases onCountChange={setPurchasesCount} />
-            </div>
-            <div style={{ display: activeTab === 'sales' ? 'block' : 'none' }}>
-              <MySales onCountChange={setSalesCount} />
-            </div>
-            <div style={{ display: activeTab === 'requests' ? 'block' : 'none' }}>
-              <BookRequests onCountChange={setRequestsCount} />
-            </div>
-            {activeTab === 'messages' && (
-              <Messages
-                threads={threads}
-                onSendMessage={handleSendMessage}
-              />
-            )}
-            {activeTab === 'settings' && (
-              <ProfileSettings
-                user={profileUser}
-                onSave={handleSaveSettings}
-              />
-            )}
-          </>
+        <div style={{ display: activeTab === 'purchases' ? 'block' : 'none' }}>
+          <MyPurchases onCountChange={setPurchasesCount} />
+        </div>
+        <div style={{ display: activeTab === 'sales' ? 'block' : 'none' }}>
+          <MySales onCountChange={setSalesCount} />
+        </div>
+        <div style={{ display: activeTab === 'requests' ? 'block' : 'none' }}>
+          <BookRequests onCountChange={setRequestsCount} />
+        </div>
+        {activeTab === 'messages' && (
+          <Messages
+            threads={threads}
+            onSendMessage={handleSendMessage}
+          />
+        )}
+        {activeTab === 'settings' && (
+          <ProfileSettings
+            user={profileUser}
+            onSave={handleSaveSettings}
+          />
         )}
       </main>
     </div>

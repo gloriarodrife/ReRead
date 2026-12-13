@@ -46,7 +46,7 @@ export default function SellerProfile() {
   if (loading) {
     return (
       <div className="profile-page home-main">
-        <main className="profile-content-container">
+        <main className="container profile-content-container">
           <Link to="/" className="book-detail-back">
             ← Back to listings
           </Link>
@@ -63,7 +63,7 @@ export default function SellerProfile() {
   if (error || !seller) {
     return (
       <div className="profile-page home-main">
-        <main className="profile-content-container">
+        <main className="container profile-content-container">
           <Link to="/" className="book-detail-back">
             ← Back to listings
           </Link>
@@ -80,7 +80,7 @@ export default function SellerProfile() {
   return (
     <div className="profile-page home-main">
       <section className="hero-section">
-        <div className="profile-hero-container">
+        <div className="container">
           <div className="hero-banner profile-hero-banner">
             <div className="profile-identity">
               <div className="hero-content">
@@ -111,7 +111,7 @@ export default function SellerProfile() {
       </section>
 
       <nav className="profile-tabs-bar" aria-label="Seller profile sections">
-        <div className="profile-tabs-container">
+        <div className="container profile-tabs-container">
           <button
             type="button"
             className={`profile-tab ${activeTab === 'listings' ? 'active' : ''}`}
@@ -129,7 +129,7 @@ export default function SellerProfile() {
         </div>
       </nav>
 
-      <main className="profile-content-container">
+      <main className="container profile-content-container">
         <section
           className="profile-section"
           aria-label={activeTab === 'listings' ? 'Books Offered' : 'Books Sold'}
