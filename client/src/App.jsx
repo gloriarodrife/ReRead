@@ -6,6 +6,7 @@ import BookDetail from './pages/BookDetail.jsx';
 import Login from './pages/Login.jsx';
 import Register from './pages/Register.jsx';
 import Profile from './pages/Profile.jsx';
+import SellBook from './components/profile/SellBook.jsx';
 
 
 export default function App() {
@@ -22,6 +23,7 @@ export default function App() {
           <Route path="/login" element={<Login onSuccess={(user) => setCurrentUser(user)} />} />
           <Route path="/register" element={<Register />} />
           <Route path="/profile" element={<Profile currentUser={currentUser} />} />
+          <Route path="/sell" element={<SellBook />} />
         </Routes>
       </div>
     </BrowserRouter>

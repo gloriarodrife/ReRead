@@ -1,0 +1,87 @@
+.sell-book-page {
+  padding: 24px 0 48px;
+}
+
+.sell-book-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.sell-book-back-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  text-decoration: none;
+  font-size: 1.2rem;
+  font-weight: 700;
+  border: 1px solid #d1d5db;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+
+.sell-book-back-btn:hover {
+  border-color: #9ca3af;
+}
+
+.sell-book-form-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.sell-book-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sell-book-field input,
+.sell-book-field select,
+.sell-book-field textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid #d1d5db;
+  font-size: 0.95rem;
+  font-family: inherit;
+  background: #ffffff;
+  color: #111827;
+}
+
+/* Marcado en rojo para campos obligatorios vacíos o inválidos */
+.sell-book-field.is-invalid input,
+.sell-book-field.is-invalid select,
+.sell-book-field.is-invalid textarea {
+  border-color: #dc2626;
+  background-color: #fef2f2;
+  outline-color: #dc2626;
+}
+
+.sell-book-field-error {
+  color: #dc2626;
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+
+.sell-book-alert {
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 1px solid #fca5a5;
+  background-color: #fef2f2;
+  color: #b91c1c;
+  font-size: 0.9rem;
+}
+
+.sell-book-actions {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-top: 8px;
+}

@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
-import { fetchBookById } from '../services/api.js';
+import { useCallback, useEffect, useState } from 'react';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { fetchBookById, fetchBookRequests, resolveBookRequest } from '../services/api.js';
 import '../styles/BookDetail.css';
 
 function formatPrice(price) {
@@ -103,19 +103,53 @@ function DetailIcon({ name }) {
 
 export default function BookDetail() {
   const { id } = useParams();
+  const navigate = useNavigate();
+  const location = useLocation();
   const [book, setBook] = useState(null);
+  const [incomingRequest, setIncomingRequest] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [actionLoading, setActionLoading] = useState(false);
+  const [actionMessage, setActionMessage] = useState('');
   const [error, setError] = useState('');
   const [imgError, setImgError] = useState(false);
+
+  const loadIncomingRequest = useCallback(async (bookId) => {
+    try {
+      const data = await fetchBookRequests();
+      const list = Array.isArray(data) ? data : [];
+      const matched = list.find(
+        (r) =>
+          Number(r.id) === Number(bookId) &&
+          r.request_direction === 'incoming'
+      );
+      setIncomingRequest(matched || null);
+    } catch {
+      setIncomingRequest(null);
+    }
+  }, []);
+
+  const handleBack = (e) => {
+    e.preventDefault();
+    if (location.state?.from === 'bookrequests') {
+      navigate('/profile');
+      return;
+    }
+    if (window.history.length > 1) {
+      navigate(-1);
+    } else {
+      navigate('/');
+    }
+  };
 
   useEffect(() => {
     let active = true;
     setLoading(true);
     setError('');
+    setActionMessage('');
     setImgError(false);
 
-    fetchBookById(id)
-      .then((data) => {
+    Promise.all([fetchBookById(id), loadIncomingRequest(id)])
+      .then(([data]) => {
         if (active) {
           setBook(data);
         }
@@ -134,13 +168,50 @@ export default function BookDetail() {
     return () => {
       active = false;
     };
-  }, [id]);
+  }, [id, loadIncomingRequest]);
+
+  const handleRequestDecision = async (action) => {
+    if (!incomingRequest || actionLoading) return;
+    const reqId = incomingRequest.request_id || incomingRequest.id;
+    setActionLoading(true);
+    setActionMessage('');
+
+    try {
+      const res = await resolveBookRequest(reqId, action);
+      const nextStatus = res?.status || (action === 'complete' ? 'accepted' : 'rejected');
+      setIncomingRequest((prev) =>
+        prev ? { ...prev, request_status: nextStatus, status: nextStatus } : prev
+      );
+      setActionMessage(
+        action === 'complete'
+          ? 'Sale completed successfully.'
+          : 'Request declined.'
+      );
+      const updatedBook = await fetchBookById(id);
+      setBook(updatedBook);
+      await loadIncomingRequest(id);
+    } catch (err) {
+      setActionMessage(err.message || 'Could not update request.');
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
+  const statusLower = (
+    incomingRequest?.request_status ||
+    incomingRequest?.status ||
+    ''
+  ).toLowerCase();
+
+  const isRequestOpen =
+    Boolean(incomingRequest) &&
+    !['completed', 'accepted', 'rejected', 'cancelled'].includes(statusLower);
 
   if (loading) {
     return (
       <main className="book-detail-page">
         <div className="container">
-          <Link to="/" className="book-detail-back">
+          <Link to="/" onClick={handleBack} className="book-detail-back">
             ← Back to listings
           </Link>
           <div className="book-detail-state">Loading book details...</div>
@@ -153,7 +224,7 @@ export default function BookDetail() {
     return (
       <main className="book-detail-page">
         <div className="container">
-          <Link to="/" className="book-detail-back">
+          <Link to="/" onClick={handleBack} className="book-detail-back">
             ← Back to listings
           </Link>
           <div className="book-detail-state book-detail-error" role="alert">
@@ -184,7 +255,7 @@ export default function BookDetail() {
       {/* Top full-width hero band */}
       <section className="book-detail-hero">
         <div className="container">
-          <Link to="/" className="book-detail-back">
+          <Link to="/" onClick={handleBack} className="book-detail-back">
             ← Back to listings
           </Link>
 
@@ -228,6 +299,52 @@ export default function BookDetail() {
               )}
 
               <div className="book-detail-price">{formatPrice(book.price)}</div>
+
+              {incomingRequest && (
+                <div
+                  style={{
+                    marginTop: '16px',
+                    padding: '14px 16px',
+                    borderRadius: '10px',
+                    border: '1px solid #d1d5db',
+                    backgroundColor: '#ffffff',
+                  }}
+                >
+                  <p style={{ margin: isRequestOpen ? '0 0 10px' : 0, fontSize: '0.92rem' }}>
+                    <strong>Incoming Request</strong>
+                    {incomingRequest.buyer_name ? ` · Buyer: ${incomingRequest.buyer_name}` : ''}
+                    {` · Offer: ${formatPrice(incomingRequest.price)}`}
+                    {` · Status: ${incomingRequest.request_status || 'pending'}`}
+                  </p>
+
+                  {isRequestOpen && (
+                    <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
+                      <button
+                        type="button"
+                        className="btn-primary"
+                        disabled={actionLoading}
+                        onClick={() => handleRequestDecision('complete')}
+                      >
+                        {actionLoading ? 'Processing...' : 'Complete Sale'}
+                      </button>
+                      <button
+                        type="button"
+                        className="btn-secondary"
+                        disabled={actionLoading}
+                        onClick={() => handleRequestDecision('decline')}
+                      >
+                        Decline
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {actionMessage && (
+                <p style={{ marginTop: '10px', fontSize: '0.9rem', fontWeight: 500 }}>
+                  {actionMessage}
+                </p>
+              )}
             </div>
           </div>
         </div>
