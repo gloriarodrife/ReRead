@@ -251,8 +251,8 @@
 
 .listings-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 18px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
 }
 
 .listing-placeholder {
@@ -270,6 +270,12 @@
   text-align: center;
   color: var(--text-secondary);
   font-size: 0.95rem;
+}
+
+@media (max-width: 1120px) {
+  .listings-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 960px) {

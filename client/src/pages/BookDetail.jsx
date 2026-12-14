@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useState } from 'react';
-import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
-import { fetchBookById, fetchBookRequests, resolveBookRequest } from '../services/api.js';
+import { useEffect, useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { createBookRequest, fetchBookById, sendMessageApi } from '../services/api.js';
 import '../styles/BookDetail.css';
 
 function formatPrice(price) {
@@ -101,55 +101,38 @@ function DetailIcon({ name }) {
   }
 }
 
-export default function BookDetail() {
+export default function BookDetail({ currentUser }) {
   const { id } = useParams();
   const navigate = useNavigate();
-  const location = useLocation();
   const [book, setBook] = useState(null);
-  const [incomingRequest, setIncomingRequest] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [actionLoading, setActionLoading] = useState(false);
-  const [actionMessage, setActionMessage] = useState('');
   const [error, setError] = useState('');
   const [imgError, setImgError] = useState(false);
 
-  const loadIncomingRequest = useCallback(async (bookId) => {
-    try {
-      const data = await fetchBookRequests();
-      const list = Array.isArray(data) ? data : [];
-      const matched = list.find(
-        (r) =>
-          Number(r.id) === Number(bookId) &&
-          r.request_direction === 'incoming'
-      );
-      setIncomingRequest(matched || null);
-    } catch {
-      setIncomingRequest(null);
-    }
-  }, []);
+  const [requesting, setRequesting] = useState(false);
+  const [requestSuccess, setRequestSuccess] = useState('');
+  const [requestError, setRequestError] = useState('');
 
-  const handleBack = (e) => {
-    e.preventDefault();
-    if (location.state?.from === 'bookrequests') {
-      navigate('/profile');
-      return;
-    }
-    if (window.history.length > 1) {
-      navigate(-1);
-    } else {
-      navigate('/');
-    }
-  };
+  const [showMessageBox, setShowMessageBox] = useState(false);
+  const [messageText, setMessageText] = useState('');
+  const [sendingMessage, setSendingMessage] = useState(false);
+  const [messageSuccess, setMessageSuccess] = useState('');
+  const [messageError, setMessageError] = useState('');
 
   useEffect(() => {
     let active = true;
     setLoading(true);
     setError('');
-    setActionMessage('');
     setImgError(false);
+    setRequestSuccess('');
+    setRequestError('');
+    setShowMessageBox(false);
+    setMessageText('');
+    setMessageSuccess('');
+    setMessageError('');
 
-    Promise.all([fetchBookById(id), loadIncomingRequest(id)])
-      .then(([data]) => {
+    fetchBookById(id)
+      .then((data) => {
         if (active) {
           setBook(data);
         }
@@ -168,54 +151,50 @@ export default function BookDetail() {
     return () => {
       active = false;
     };
-  }, [id, loadIncomingRequest]);
-
-  const handleRequestDecision = async (action) => {
-    if (!incomingRequest || actionLoading) return;
-    const reqId = incomingRequest.request_id || incomingRequest.id;
-    setActionLoading(true);
-    setActionMessage('');
-
-    try {
-      const res = await resolveBookRequest(reqId, action);
-      const nextStatus = res?.status || (action === 'complete' ? 'accepted' : 'rejected');
-      setIncomingRequest((prev) =>
-        prev ? { ...prev, request_status: nextStatus, status: nextStatus } : prev
-      );
-      setActionMessage(
-        action === 'complete'
-          ? 'Sale completed successfully.'
-          : 'Request declined.'
-      );
-      const updatedBook = await fetchBookById(id);
-      setBook(updatedBook);
-      await loadIncomingRequest(id);
-    } catch (err) {
-      setActionMessage(err.message || 'Could not update request.');
-    } finally {
-      setActionLoading(false);
-    }
-  };
-
-  const statusLower = (
-    incomingRequest?.request_status ||
-    incomingRequest?.status ||
-    ''
-  ).toLowerCase();
-
-  const isRequestOpen =
-    Boolean(incomingRequest) &&
-    !['completed', 'accepted', 'rejected', 'cancelled'].includes(statusLower);
+  }, [id]);
 
   if (loading) {
     return (
       <main className="book-detail-page">
-        <div className="container">
-          <Link to="/" onClick={handleBack} className="book-detail-back">
-            ← Back to listings
-          </Link>
-          <div className="book-detail-state">Loading book details...</div>
-        </div>
+        <section className="book-detail-hero">
+          <div className="container">
+            <Link to="/" className="book-detail-back">
+              ← Back to listings
+            </Link>
+
+            <div className="book-detail-hero-grid" aria-busy="true" aria-label="Loading book details">
+              <div className="book-detail-media">
+                <div className="book-detail-fallback" aria-hidden="true" />
+              </div>
+
+              <div className="book-detail-info">
+                <div className="book-skeleton-line book-skeleton-badge" />
+                <div className="book-skeleton-line book-skeleton-title" />
+                <div className="book-skeleton-line book-skeleton-subtitle" />
+                <div className="book-skeleton-line book-skeleton-text" />
+                <div className="book-skeleton-line book-skeleton-price" />
+                <div className="book-detail-actions">
+                  <div className="book-skeleton-btn" />
+                  <div className="book-skeleton-btn" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="book-detail-breakdown">
+          <div className="container">
+            <div className="book-skeleton-line book-skeleton-heading" />
+            <div className="breakdown-rows">
+              {[1, 2, 3, 4, 5, 6].map((slot) => (
+                <div key={slot} className="breakdown-row">
+                  <div className="book-skeleton-line book-skeleton-row-label" />
+                  <div className="book-skeleton-line book-skeleton-row-value" />
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
       </main>
     );
   }
@@ -224,7 +203,7 @@ export default function BookDetail() {
     return (
       <main className="book-detail-page">
         <div className="container">
-          <Link to="/" onClick={handleBack} className="book-detail-back">
+          <Link to="/" className="book-detail-back">
             ← Back to listings
           </Link>
           <div className="book-detail-state book-detail-error" role="alert">
@@ -255,7 +234,7 @@ export default function BookDetail() {
       {/* Top full-width hero band */}
       <section className="book-detail-hero">
         <div className="container">
-          <Link to="/" onClick={handleBack} className="book-detail-back">
+          <Link to="/" className="book-detail-back">
             ← Back to listings
           </Link>
 
@@ -279,14 +258,19 @@ export default function BookDetail() {
               {(book.genre || book.seller_name) && (
                 <div className="book-detail-badges">
                   {book.genre && <span className="detail-badge detail-badge-olive">{book.genre}</span>}
-                  {book.seller_name && (
-                    <Link
-                      to={`/users/${book.seller_id}`}
-                      className="detail-badge detail-badge-seller"
-                    >
-                      Sold by <strong>{book.seller_name}</strong>
-                    </Link>
-                  )}
+                  {book.seller_name &&
+                    (book.seller_id ? (
+                      <Link
+                        to={`/users/${book.seller_id}`}
+                        className="detail-badge detail-badge-seller"
+                      >
+                        Sold by <strong>{book.seller_name}</strong>
+                      </Link>
+                    ) : (
+                      <span className="detail-badge detail-badge-seller">
+                        Sold by <strong>{book.seller_name}</strong>
+                      </span>
+                    ))}
                 </div>
               )}
 
@@ -300,51 +284,190 @@ export default function BookDetail() {
 
               <div className="book-detail-price">{formatPrice(book.price)}</div>
 
-              {incomingRequest && (
-                <div
-                  style={{
-                    marginTop: '16px',
-                    padding: '14px 16px',
-                    borderRadius: '10px',
-                    border: '1px solid #d1d5db',
-                    backgroundColor: '#ffffff',
-                  }}
-                >
-                  <p style={{ margin: isRequestOpen ? '0 0 10px' : 0, fontSize: '0.92rem' }}>
-                    <strong>Incoming Request</strong>
-                    {incomingRequest.buyer_name ? ` · Buyer: ${incomingRequest.buyer_name}` : ''}
-                    {` · Offer: ${formatPrice(incomingRequest.price)}`}
-                    {` · Status: ${incomingRequest.request_status || 'pending'}`}
-                  </p>
+              {(() => {
+                const isOwnBook =
+                  currentUser && book.seller_id && Number(currentUser.id) === Number(book.seller_id);
+                const isSold =
+                  book.status?.toLowerCase() === 'sold' ||
+                  (book.stock !== null && book.stock !== undefined && Number(book.stock) <= 0);
 
-                  {isRequestOpen && (
-                    <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
+                if (isOwnBook) {
+                  return <p className="book-detail-own-note">This is your listing.</p>;
+                }
+
+                const handleRequestBook = async () => {
+                  if (!currentUser) {
+                    navigate('/login', { state: { from: `/books/${book.id}` } });
+                    return;
+                  }
+                  setRequesting(true);
+                  setRequestError('');
+                  setRequestSuccess('');
+                  try {
+                    await createBookRequest(book.id);
+                    setRequestSuccess('Book request sent! You can track it in your Profile.');
+                  } catch (err) {
+                    setRequestError(err.message || 'Could not send book request.');
+                  } finally {
+                    setRequesting(false);
+                  }
+                };
+
+                const handleToggleMessage = () => {
+                  if (!currentUser) {
+                    navigate('/login', { state: { from: `/books/${book.id}` } });
+                    return;
+                  }
+                  setShowMessageBox((prev) => !prev);
+                  setMessageError('');
+                  setMessageSuccess('');
+                };
+
+                const handleSendMessage = async (e) => {
+                  e.preventDefault();
+                  const trimmed = messageText.trim();
+                  if (!trimmed || !book.seller_id) return;
+
+                  setSendingMessage(true);
+                  setMessageError('');
+                  setMessageSuccess('');
+                  try {
+                    await sendMessageApi({
+                      recipientId: book.seller_id,
+                      bookId: book.id,
+                      message: trimmed,
+                    });
+                    setMessageText('');
+                    setShowMessageBox(false);
+                    setMessageSuccess('Message sent to the seller!');
+                  } catch (err) {
+                    setMessageError(err.message || 'Could not send message.');
+                  } finally {
+                    setSendingMessage(false);
+                  }
+                };
+
+                return (
+                  <div className="book-detail-actions-wrap">
+                    <div className="book-detail-actions">
                       <button
                         type="button"
-                        className="btn-primary"
-                        disabled={actionLoading}
-                        onClick={() => handleRequestDecision('complete')}
+                        className="book-action-btn book-action-primary"
+                        onClick={handleRequestBook}
+                        disabled={isSold || requesting || Boolean(requestSuccess)}
                       >
-                        {actionLoading ? 'Processing...' : 'Complete Sale'}
+                        {isSold
+                          ? 'Sold Out'
+                          : requesting
+                            ? 'Sending Request...'
+                            : requestSuccess
+                              ? 'Request Sent'
+                              : 'Request Book'}
                       </button>
-                      <button
-                        type="button"
-                        className="btn-secondary"
-                        disabled={actionLoading}
-                        onClick={() => handleRequestDecision('decline')}
-                      >
-                        Decline
-                      </button>
+
+                      {book.seller_id && (
+                        <button
+                          type="button"
+                          className="book-action-btn book-action-secondary"
+                          onClick={handleToggleMessage}
+                        >
+                          {showMessageBox ? 'Cancel' : 'Message Seller'}
+                        </button>
+                      )}
                     </div>
-                  )}
-                </div>
-              )}
 
-              {actionMessage && (
-                <p style={{ marginTop: '10px', fontSize: '0.9rem', fontWeight: 500 }}>
-                  {actionMessage}
-                </p>
-              )}
+                    {!currentUser && (
+                      <p className="book-detail-login-hint">
+                        Log in required to request a book or message the seller.
+                      </p>
+                    )}
+
+                    {requestSuccess && (
+                      <p className="book-detail-feedback book-detail-feedback-success" role="status">
+                        {requestSuccess}{' '}
+                        <Link to="/profile" className="book-detail-feedback-link">
+                          View in Profile
+                        </Link>
+                      </p>
+                    )}
+                    {requestError && (
+                      <p className="book-detail-feedback book-detail-feedback-error" role="alert">
+                        {requestError}
+                      </p>
+                    )}
+                    {messageSuccess && (
+                      <p className="book-detail-feedback book-detail-feedback-success" role="status">
+                        {messageSuccess}
+                      </p>
+                    )}
+
+                    {showMessageBox && (
+                      <div
+                        className="book-modal-backdrop"
+                        role="dialog"
+                        aria-modal="true"
+                        aria-labelledby="message-modal-title"
+                        onClick={() => setShowMessageBox(false)}
+                      >
+                        <div
+                          className="book-modal"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <div className="book-modal-header">
+                            <div>
+                              <h2 id="message-modal-title" className="book-modal-title">
+                                Message {book.seller_name || 'Seller'}
+                              </h2>
+                              <p className="book-modal-subtitle">About: {book.title}</p>
+                            </div>
+                            <button
+                              type="button"
+                              className="book-modal-close"
+                              aria-label="Close message dialog"
+                              onClick={() => setShowMessageBox(false)}
+                            >
+                              ×
+                            </button>
+                          </div>
+
+                          <form className="book-message-form" onSubmit={handleSendMessage}>
+                            <textarea
+                              className="book-message-input"
+                              rows={4}
+                              placeholder={`Write a message to ${book.seller_name || 'the seller'}...`}
+                              value={messageText}
+                              onChange={(e) => setMessageText(e.target.value)}
+                              autoFocus
+                              required
+                            />
+                            {messageError && (
+                              <p className="book-detail-feedback book-detail-feedback-error" role="alert">
+                                {messageError}
+                              </p>
+                            )}
+                            <div className="book-message-form-actions">
+                              <button
+                                type="button"
+                                className="book-action-btn book-action-secondary"
+                                onClick={() => setShowMessageBox(false)}
+                              >
+                                Cancel
+                              </button>
+                              <button
+                                type="submit"
+                                className="book-action-btn book-action-primary"
+                                disabled={sendingMessage || !messageText.trim()}
+                              >
+                                {sendingMessage ? 'Sending...' : 'Send Message'}
+                              </button>
+                            </div>
+                          </form>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                );
+              })()}
             </div>
           </div>
         </div>
