@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import '../styles/BookCard.css';
 
-export default function BookCard({ book }) {
+export default function BookCard({ book, footer = null }) {
   const [imgError, setImgError] = useState(false);
 
   const hasCover = Boolean(book.cover_image_url) && !imgError;
@@ -11,8 +11,8 @@ export default function BookCard({ book }) {
       ? `$${Number(book.price).toFixed(2)}`
       : 'Price N/A';
 
-  return (
-    <Link to={`/books/${book.id}`} className="book-card">
+  const cardContent = (
+    <>
       <div className="book-card-media">
         {hasCover ? (
           <img
@@ -27,16 +27,15 @@ export default function BookCard({ book }) {
             <span className="book-card-fallback-icon">Book</span>
           </div>
         )}
-
-        {book.book_condition && (
-          <span className="book-card-condition">{book.book_condition}</span>
-        )}
       </div>
 
       <div className="book-card-body">
-        {book.genre && (
+        {(book.genre || book.book_condition) && (
           <div className="book-card-meta">
-            <span className="book-card-genre">{book.genre}</span>
+            <span className="book-card-genre">{book.genre || ''}</span>
+            {book.book_condition && (
+              <span className="book-card-condition">{book.book_condition}</span>
+            )}
           </div>
         )}
 
@@ -48,6 +47,23 @@ export default function BookCard({ book }) {
           <span className="book-card-link">View details</span>
         </div>
       </div>
+    </>
+  );
+
+  if (footer) {
+    return (
+      <div className="book-card">
+        <Link to={`/books/${book.id}`} className="book-card-link-area">
+          {cardContent}
+        </Link>
+        <div className="book-card-extra">{footer}</div>
+      </div>
+    );
+  }
+
+  return (
+    <Link to={`/books/${book.id}`} className="book-card">
+      {cardContent}
     </Link>
   );
 }

@@ -18,7 +18,7 @@ export default function Register({ onSuccess }) {
     setLoading(true);
 
     try {
-      const response = await fetch('/api/register.php', {
+      const response = await fetch(`${import.meta.env.BASE_URL}api/register.php`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

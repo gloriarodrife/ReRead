@@ -6,13 +6,14 @@ import BookDetail from './pages/BookDetail.jsx';
 import Login from './pages/Login.jsx';
 import Register from './pages/Register.jsx';
 import Profile from './pages/Profile.jsx';
+import SellerProfile from './pages/SellerProfile.jsx';
 
 
 export default function App() {
   const [currentUser, setCurrentUser] = useState(null);
 
   return (
-    <BrowserRouter>
+    <BrowserRouter basename={import.meta.env.BASE_URL}>
       <div>
         <Navbar currentUser={currentUser} />
 
@@ -22,6 +23,7 @@ export default function App() {
           <Route path="/login" element={<Login onSuccess={(user) => setCurrentUser(user)} />} />
           <Route path="/register" element={<Register />} />
           <Route path="/profile" element={<Profile currentUser={currentUser} />} />
+          <Route path="/users/:id" element={<SellerProfile />} />
         </Routes>
       </div>
     </BrowserRouter>

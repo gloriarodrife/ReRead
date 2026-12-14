@@ -1,9 +1,11 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import '../styles/Login.css';
 
 export default function Login({ onSuccess }) {
   const navigate = useNavigate();
+  const location = useLocation();
+  const redirectTo = location.state?.from || '/profile';
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -15,7 +17,7 @@ export default function Login({ onSuccess }) {
     setLoading(true);
 
     try {
-      const response = await fetch('/api/login.php', {
+      const response = await fetch(`${import.meta.env.BASE_URL}api/login.php`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -35,7 +37,7 @@ export default function Login({ onSuccess }) {
         onSuccess(data.user);
       }
 
-      navigate('/profile', { replace: true });
+      navigate(redirectTo, { replace: true });
     } catch (err) {
       setError('Network error while contacting /api/login.php.');
     } finally {
