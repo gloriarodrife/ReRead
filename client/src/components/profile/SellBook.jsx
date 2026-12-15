@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { subjectsWCC } from '../../constants/subjects.js';
 import { createBook } from '../../services/api.js';
 import '../../styles/Profile.css';
 import '../../styles/SellBook.css';
@@ -117,12 +118,15 @@ export default function SellBook() {
 
   return (
     <div className="profile-page home-main sell-book-page">
-      <main className="profile-content-container">
+      <main className="profile-content-container sell-book-container">
         <div className="section-header sell-book-header">
           <Link to="/profile" aria-label="Back to My Sales" className="sell-book-back-btn">
             ←
           </Link>
-          <h2 style={{ margin: 0 }}>List a Book for Sale</h2>
+          <div className="sell-book-title-group">
+            <h2>List a Book for Sale</h2>
+            <p className="sell-book-subtitle">Fill in the details below to publish your book on ReRead.</p>
+          </div>
         </div>
 
         <form className="settings-form-card sell-book-form-card" noValidate onSubmit={handleSubmit}>
@@ -132,6 +136,7 @@ export default function SellBook() {
               ref={titleRef}
               id="book-title"
               type="text"
+              placeholder="e.g. Introduction to Algorithms"
               value={title}
               onChange={(e) => {
                 setTitle(e.target.value);
@@ -146,6 +151,7 @@ export default function SellBook() {
             <input
               id="book-subtitle"
               type="text"
+              placeholder="Optional subtitle"
               value={subtitle}
               onChange={(e) => setSubtitle(e.target.value)}
             />
@@ -157,6 +163,7 @@ export default function SellBook() {
               ref={authorRef}
               id="book-author"
               type="text"
+              placeholder="e.g. Thomas H. Cormen"
               value={author}
               onChange={(e) => {
                 setAuthor(e.target.value);
@@ -171,175 +178,196 @@ export default function SellBook() {
             <textarea
               id="book-description"
               rows={3}
+              placeholder="Describe the book's condition, highlights, notes, or course it was used for..."
               value={description}
               onChange={(e) => setDescription(e.target.value)}
             />
           </div>
 
-          <div className={`form-group sell-book-field ${fieldErrors.price ? 'is-invalid' : ''}`}>
-            <label htmlFor="book-price">Price (USD) *</label>
-            <input
-              ref={priceRef}
-              id="book-price"
-              type="number"
-              step="0.01"
-              min="0"
-              value={price}
-              onChange={(e) => {
-                setPrice(e.target.value);
-                clearFieldError('price');
-              }}
-            />
-            {fieldErrors.price && <span className="sell-book-field-error">{fieldErrors.price}</span>}
+          <div className="sell-book-row">
+            <div className={`form-group sell-book-field ${fieldErrors.price ? 'is-invalid' : ''}`}>
+              <label htmlFor="book-price">Price (USD) *</label>
+              <input
+                ref={priceRef}
+                id="book-price"
+                type="number"
+                step="0.01"
+                min="0"
+                placeholder="0.00"
+                value={price}
+                onChange={(e) => {
+                  setPrice(e.target.value);
+                  clearFieldError('price');
+                }}
+              />
+              {fieldErrors.price && <span className="sell-book-field-error">{fieldErrors.price}</span>}
+            </div>
+
+            <div className="form-group sell-book-field">
+              <label htmlFor="book-stock">Quantity / Stock</label>
+              <input
+                id="book-stock"
+                type="number"
+                min="1"
+                value={stock}
+                onChange={(e) => setStock(e.target.value)}
+              />
+            </div>
           </div>
 
-          <div className="form-group sell-book-field">
-            <label htmlFor="book-stock">Quantity / Stock</label>
-            <input
-              id="book-stock"
-              type="number"
-              min="1"
-              value={stock}
-              onChange={(e) => setStock(e.target.value)}
-            />
+          <div className="sell-book-row">
+            <div className={`form-group sell-book-field ${fieldErrors.genre ? 'is-invalid' : ''}`}>
+              <label htmlFor="book-genre">Subject / Genre *</label>
+              <select
+                ref={genreRef}
+                id="book-genre"
+                value={genre}
+                onChange={(e) => {
+                  setGenre(e.target.value);
+                  clearFieldError('genre');
+                }}
+              >
+                <option value="">Select a subject / genre</option>
+                {subjectsWCC.map((subject) => (
+                  <option key={subject} value={subject}>
+                    {subject}
+                  </option>
+                ))}
+              </select>
+              {fieldErrors.genre && <span className="sell-book-field-error">{fieldErrors.genre}</span>}
+            </div>
+
+            <div className="form-group sell-book-field">
+              <label htmlFor="book-condition">Condition</label>
+              <select
+                id="book-condition"
+                value={bookCondition}
+                onChange={(e) => setBookCondition(e.target.value)}
+              >
+                <option value="Like New">Like New</option>
+                <option value="Very Good">Very Good</option>
+                <option value="Good">Good</option>
+                <option value="Fair">Fair</option>
+              </select>
+            </div>
           </div>
 
-          <div className={`form-group sell-book-field ${fieldErrors.genre ? 'is-invalid' : ''}`}>
-            <label htmlFor="book-genre">Subject / Genre *</label>
-            <input
-              ref={genreRef}
-              id="book-genre"
-              type="text"
-              placeholder="e.g. Computer Science"
-              value={genre}
-              onChange={(e) => {
-                setGenre(e.target.value);
-                clearFieldError('genre');
-              }}
-            />
-            {fieldErrors.genre && <span className="sell-book-field-error">{fieldErrors.genre}</span>}
+          <div className="sell-book-row">
+            <div className={`form-group sell-book-field ${fieldErrors.location ? 'is-invalid' : ''}`}>
+              <label htmlFor="book-location">Location / Campus *</label>
+              <input
+                ref={locationRef}
+                id="book-location"
+                type="text"
+                placeholder="e.g. Campus Westchester"
+                value={location}
+                onChange={(e) => {
+                  setLocation(e.target.value);
+                  clearFieldError('location');
+                }}
+              />
+              {fieldErrors.location && (
+                <span className="sell-book-field-error">{fieldErrors.location}</span>
+              )}
+            </div>
+
+            <div className="form-group sell-book-field">
+              <label htmlFor="book-format">Format</label>
+              <select
+                id="book-format"
+                value={format}
+                onChange={(e) => setFormat(e.target.value)}
+              >
+                <option value="Paperback">Paperback</option>
+                <option value="Hardcover">Hardcover</option>
+                <option value="eBook">eBook</option>
+              </select>
+            </div>
           </div>
 
-          <div className="form-group sell-book-field">
-            <label htmlFor="book-condition">Condition</label>
-            <select
-              id="book-condition"
-              value={bookCondition}
-              onChange={(e) => setBookCondition(e.target.value)}
-            >
-              <option value="Like New">Like New</option>
-              <option value="Very Good">Very Good</option>
-              <option value="Good">Good</option>
-              <option value="Fair">Fair</option>
-            </select>
+          <div className="sell-book-row">
+            <div className="form-group sell-book-field">
+              <label htmlFor="book-publisher">Publisher</label>
+              <input
+                id="book-publisher"
+                type="text"
+                placeholder="e.g. O'Reilly Media"
+                value={publisher}
+                onChange={(e) => setPublisher(e.target.value)}
+              />
+            </div>
+
+            <div className="form-group sell-book-field">
+              <label htmlFor="book-year">Publication Year</label>
+              <input
+                id="book-year"
+                type="number"
+                min="1000"
+                max="2099"
+                placeholder="e.g. 2017"
+                value={publicationYear}
+                onChange={(e) => setPublicationYear(e.target.value)}
+              />
+            </div>
           </div>
 
-          <div className={`form-group sell-book-field ${fieldErrors.location ? 'is-invalid' : ''}`}>
-            <label htmlFor="book-location">Location / Campus *</label>
-            <input
-              ref={locationRef}
-              id="book-location"
-              type="text"
-              placeholder="e.g. Campus Westchester"
-              value={location}
-              onChange={(e) => {
-                setLocation(e.target.value);
-                clearFieldError('location');
-              }}
-            />
-            {fieldErrors.location && (
-              <span className="sell-book-field-error">{fieldErrors.location}</span>
-            )}
+          <div className="sell-book-row sell-book-row-3">
+            <div className="form-group sell-book-field">
+              <label htmlFor="book-edition">Edition</label>
+              <input
+                id="book-edition"
+                type="text"
+                placeholder="e.g. 2nd Edition"
+                value={edition}
+                onChange={(e) => setEdition(e.target.value)}
+              />
+            </div>
+
+            <div className="form-group sell-book-field">
+              <label htmlFor="book-language">Language</label>
+              <input
+                id="book-language"
+                type="text"
+                value={language}
+                onChange={(e) => setLanguage(e.target.value)}
+              />
+            </div>
+
+            <div className="form-group sell-book-field">
+              <label htmlFor="book-pages">Pages</label>
+              <input
+                id="book-pages"
+                type="number"
+                min="1"
+                placeholder="e.g. 616"
+                value={pages}
+                onChange={(e) => setPages(e.target.value)}
+              />
+            </div>
           </div>
 
-          <div className="form-group sell-book-field">
-            <label htmlFor="book-format">Format</label>
-            <select
-              id="book-format"
-              value={format}
-              onChange={(e) => setFormat(e.target.value)}
-            >
-              <option value="Paperback">Paperback</option>
-              <option value="Hardcover">Hardcover</option>
-              <option value="eBook">eBook</option>
-            </select>
-          </div>
+          <div className="sell-book-row">
+            <div className="form-group sell-book-field">
+              <label htmlFor="book-isbn13">ISBN-13</label>
+              <input
+                id="book-isbn13"
+                type="text"
+                placeholder="e.g. 978-0262046305"
+                value={isbn13}
+                onChange={(e) => setIsbn13(e.target.value)}
+              />
+            </div>
 
-          <div className="form-group sell-book-field">
-            <label htmlFor="book-publisher">Publisher</label>
-            <input
-              id="book-publisher"
-              type="text"
-              placeholder="e.g. O'Reilly Media"
-              value={publisher}
-              onChange={(e) => setPublisher(e.target.value)}
-            />
-          </div>
-
-          <div className="form-group sell-book-field">
-            <label htmlFor="book-year">Publication Year</label>
-            <input
-              id="book-year"
-              type="number"
-              min="1000"
-              max="2099"
-              placeholder="e.g. 2017"
-              value={publicationYear}
-              onChange={(e) => setPublicationYear(e.target.value)}
-            />
-          </div>
-
-          <div className="form-group sell-book-field">
-            <label htmlFor="book-edition">Edition</label>
-            <input
-              id="book-edition"
-              type="text"
-              placeholder="e.g. 1st or 2nd Edition"
-              value={edition}
-              onChange={(e) => setEdition(e.target.value)}
-            />
-          </div>
-
-          <div className="form-group sell-book-field">
-            <label htmlFor="book-language">Language</label>
-            <input
-              id="book-language"
-              type="text"
-              value={language}
-              onChange={(e) => setLanguage(e.target.value)}
-            />
-          </div>
-
-          <div className="form-group sell-book-field">
-            <label htmlFor="book-pages">Pages</label>
-            <input
-              id="book-pages"
-              type="number"
-              min="1"
-              placeholder="e.g. 616"
-              value={pages}
-              onChange={(e) => setPages(e.target.value)}
-            />
-          </div>
-
-          <div className="form-group sell-book-field">
-            <label htmlFor="book-isbn13">ISBN-13</label>
-            <input
-              id="book-isbn13"
-              type="text"
-              value={isbn13}
-              onChange={(e) => setIsbn13(e.target.value)}
-            />
-          </div>
-
-          <div className="form-group sell-book-field">
-            <label htmlFor="book-isbn10">ISBN-10</label>
-            <input
-              id="book-isbn10"
-              type="text"
-              value={isbn10}
-              onChange={(e) => setIsbn10(e.target.value)}
-            />
+            <div className="form-group sell-book-field">
+              <label htmlFor="book-isbn10">ISBN-10</label>
+              <input
+                id="book-isbn10"
+                type="text"
+                placeholder="e.g. 026204630X"
+                value={isbn10}
+                onChange={(e) => setIsbn10(e.target.value)}
+              />
+            </div>
           </div>
 
           <div className="form-group sell-book-field">
@@ -347,6 +375,7 @@ export default function SellBook() {
             <input
               id="book-cover"
               type="url"
+              placeholder="https://example.com/cover.jpg"
               value={coverImageUrl}
               onChange={(e) => setCoverImageUrl(e.target.value)}
             />
@@ -359,16 +388,16 @@ export default function SellBook() {
           )}
 
           <div className="sell-book-actions">
-            <button type="submit" className="btn-primary" disabled={submitting}>
-              {submitting ? 'Publishing...' : 'Publish Book'}
-            </button>
             <button
               type="button"
-              className="btn-secondary"
+              className="btn-outline sell-book-cancel-btn"
               onClick={() => navigate('/profile')}
               disabled={submitting}
             >
               Cancel
+            </button>
+            <button type="submit" className="btn-primary sell-book-submit-btn" disabled={submitting}>
+              {submitting ? 'Publishing...' : 'Publish Book'}
             </button>
           </div>
         </form>
