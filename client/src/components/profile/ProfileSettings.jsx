@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { changePassword } from '../../services/api.js';
 
 export default function ProfileSettings({ user, onSave }) {
   const [displayName, setDisplayName] = useState('');
@@ -9,6 +10,13 @@ export default function ProfileSettings({ user, onSave }) {
   const [saving, setSaving] = useState(false);
   const [statusMessage, setStatusMessage] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
+
+  const [showPasswordModal, setShowPasswordModal] = useState(false);
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [updatingPassword, setUpdatingPassword] = useState(false);
+  const [passwordError, setPasswordError] = useState('');
 
   useEffect(() => {
     if (!user) return;
@@ -40,6 +48,53 @@ export default function ProfileSettings({ user, onSave }) {
       setErrorMessage(err.message || 'Could not save settings.');
     } finally {
       setSaving(false);
+    }
+  };
+
+  const openPasswordModal = () => {
+    setPasswordError('');
+    setCurrentPassword('');
+    setNewPassword('');
+    setConfirmPassword('');
+    setShowPasswordModal(true);
+  };
+
+  const closePasswordModal = () => {
+    if (updatingPassword) return;
+    setShowPasswordModal(false);
+    setPasswordError('');
+    setCurrentPassword('');
+    setNewPassword('');
+    setConfirmPassword('');
+  };
+
+  const handlePasswordSubmit = async (e) => {
+    e.preventDefault();
+    setPasswordError('');
+
+    if (newPassword.length < 8) {
+      setPasswordError('New password must be at least 8 characters.');
+      return;
+    }
+
+    if (newPassword !== confirmPassword) {
+      setPasswordError('New passwords do not match.');
+      return;
+    }
+
+    setUpdatingPassword(true);
+    try {
+      await changePassword({ currentPassword, newPassword, confirmPassword });
+      setShowPasswordModal(false);
+      setCurrentPassword('');
+      setNewPassword('');
+      setConfirmPassword('');
+      setErrorMessage('');
+      setStatusMessage('Password updated successfully.');
+    } catch (err) {
+      setPasswordError(err.message || 'Could not update password.');
+    } finally {
+      setUpdatingPassword(false);
     }
   };
 
@@ -111,10 +166,110 @@ export default function ProfileSettings({ user, onSave }) {
           <div className="status-pill completed">{statusMessage}</div>
         )}
 
-        <button type="submit" className="btn-primary" disabled={saving}>
-          {saving ? 'Saving...' : 'Save Changes'}
-        </button>
+        <div className="settings-actions">
+          <button type="submit" className="btn-primary" disabled={saving}>
+            {saving ? 'Saving...' : 'Save Changes'}
+          </button>
+          <button type="button" className="btn-outline" onClick={openPasswordModal}>
+            Change Password
+          </button>
+        </div>
       </form>
+
+      {showPasswordModal && (
+        <div
+          className="settings-modal-backdrop"
+          role="presentation"
+          onClick={closePasswordModal}
+        >
+          <div
+            className="settings-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="change-password-title"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="settings-modal-header">
+              <div>
+                <h3 id="change-password-title" className="settings-modal-title">
+                  Change Password
+                </h3>
+                <p className="settings-modal-subtitle">
+                  Enter your current password and choose a new one (min. 8 characters).
+                </p>
+              </div>
+              <button
+                type="button"
+                className="settings-modal-close"
+                onClick={closePasswordModal}
+                aria-label="Close modal"
+              >
+                ×
+              </button>
+            </div>
+
+            <form className="settings-modal-form" onSubmit={handlePasswordSubmit}>
+              <div className="form-group">
+                <label htmlFor="current-password">Current Password</label>
+                <input
+                  id="current-password"
+                  type="password"
+                  value={currentPassword}
+                  onChange={(e) => setCurrentPassword(e.target.value)}
+                  autoComplete="current-password"
+                  required
+                />
+              </div>
+
+              <div className="form-group">
+                <label htmlFor="new-password">New Password</label>
+                <input
+                  id="new-password"
+                  type="password"
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  minLength={8}
+                  autoComplete="new-password"
+                  required
+                />
+              </div>
+
+              <div className="form-group">
+                <label htmlFor="confirm-password">Confirm New Password</label>
+                <input
+                  id="confirm-password"
+                  type="password"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  minLength={8}
+                  autoComplete="new-password"
+                  required
+                />
+              </div>
+
+              {passwordError && (
+                <div className="listings-empty" role="alert">
+                  {passwordError}
+                </div>
+              )}
+
+              <div className="settings-actions settings-modal-actions">
+                <button
+                  type="button"
+                  className="btn-outline"
+                  onClick={closePasswordModal}
+                  disabled={updatingPassword}
+                >
+                  Cancel
+                </button>
+                <button type="submit" className="btn-primary" disabled={updatingPassword}>
+                  {updatingPassword ? 'Updating...' : 'Update Password'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </section>
   );
 }

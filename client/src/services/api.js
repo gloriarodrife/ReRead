@@ -57,6 +57,27 @@ export async function logoutUser() {
   return data;
 }
 
+export async function changePassword({ currentPassword, newPassword, confirmPassword }) {
+  const response = await fetch(`${API_BASE}/change_password.php`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    credentials: 'include',
+    body: JSON.stringify({
+      current_password: currentPassword,
+      new_password: newPassword,
+      confirm_password: confirmPassword,
+    }),
+  });
+
+  const data = await response.json();
+
+  if (!response.ok || !data.ok) {
+    throw new Error(data.error || 'Failed to update password.');
+  }
+
+  return data;
+}
+
 export async function fetchMyPurchases() {
   const response = await fetch(`${API_BASE}/books.php?tag=mypurchases`, {
     credentials: 'include',
