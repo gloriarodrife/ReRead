@@ -133,6 +133,7 @@ export default function Profile({ currentUser, onSuccess }) {
     0,
     Math.min(5, Math.round(Number(profileUser.rating) || 5))
   );
+  const userInitial = (profileUser.name || 'U').trim().charAt(0).toUpperCase();
 
   return (
     <div className="profile-page home-main">
@@ -141,12 +142,16 @@ export default function Profile({ currentUser, onSuccess }) {
         <div className="container">
           <div className="hero-banner profile-hero-banner">
             <div className="profile-identity">
-              {profileUser.avatar && (
+              {profileUser.avatar ? (
                 <img
                   src={profileUser.avatar}
                   alt={profileUser.name}
                   className="profile-avatar"
                 />
+              ) : (
+                <div className="seller-avatar-initial" aria-hidden="true">
+                  {userInitial}
+                </div>
               )}
               <div className="hero-content">
                 <h1 className="hero-title profile-name">{profileUser.name}</h1>
@@ -160,13 +165,27 @@ export default function Profile({ currentUser, onSuccess }) {
                   {'★'.repeat(ratingValue)}
                   {'☆'.repeat(5 - ratingValue)}
                 </div>
+                {profileUser.bio && (
+                  <p className="hero-subtitle seller-bio">{profileUser.bio}</p>
+                )}
               </div>
             </div>
 
             <div className="hero-illustration" aria-hidden="true">
-              <div className="illustration-badge">
-                <span>📚</span>
-                <p>Campus Book Exchange</p>
+              <div className="illustration-badge seller-stats-badge">
+                <div className="seller-stat">
+                  <span className="seller-stat-value">{salesCount}</span>
+                  <span className="seller-stat-label">
+                    {salesCount === 1 ? 'Book Listed' : 'Books Listed'}
+                  </span>
+                </div>
+                <div className="seller-stat-divider" />
+                <div className="seller-stat">
+                  <span className="seller-stat-value">{purchasesCount}</span>
+                  <span className="seller-stat-label">
+                    {purchasesCount === 1 ? 'Purchase' : 'Purchases'}
+                  </span>
+                </div>
               </div>
             </div>
           </div>
