@@ -4,6 +4,7 @@ import '../styles/Navbar.css';
 export default function Navbar({ currentUser, onLogout }) {
   const navigate = useNavigate();
   const userInitial = currentUser?.name?.charAt(0) || currentUser?.email?.charAt(0) || 'U';
+  const avatarUrl = currentUser?.avatar_url || currentUser?.avatar || '';
 
   const handleSignOut = async () => {
     if (typeof onLogout === 'function') {
@@ -28,7 +29,11 @@ export default function Navbar({ currentUser, onLogout }) {
               title="Go to profile"
               aria-label="Go to profile"
             >
-              <span className="navbar-avatar">{userInitial}</span>
+              {avatarUrl ? (
+                <img src={avatarUrl} alt={currentUser.name || 'Profile'} className="navbar-avatar-img" />
+              ) : (
+                <span className="navbar-avatar">{userInitial}</span>
+              )}
             </Link>
           </div>
         )}

@@ -62,6 +62,14 @@
   text-transform: uppercase;
 }
 
+.navbar-avatar-img {
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-pill);
+  object-fit: cover;
+  display: block;
+}
+
 /* Sub-navigation Bar */
 .navbar-subnav-wrap {
   border-top: 1px solid var(--border-color);

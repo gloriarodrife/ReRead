@@ -22,7 +22,7 @@ if ($email === '' || $password === '') {
 }
 
 $stmt = $pdo->prepare(
-  'SELECT id, name, email, password_hash, role, is_active FROM users WHERE email = :email LIMIT 1'
+  'SELECT id, name, email, password_hash, role, is_active, avatar_url FROM users WHERE email = :email LIMIT 1'
 );
 $stmt->execute(['email' => $email]);
 $user = $stmt->fetch();
@@ -57,5 +57,6 @@ echo json_encode([
     'name' => $user['name'],
     'email' => $user['email'],
     'role' => $user['role'],
+    'avatar_url' => $user['avatar_url'],
   ],
 ]);

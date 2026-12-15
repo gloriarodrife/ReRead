@@ -107,6 +107,7 @@ export default function SellerProfile() {
 
   const displayedBooks = activeTab === 'listings' ? listings : sales;
   const sellerInitial = (seller.name || 'S').trim().charAt(0).toUpperCase();
+  const sellerAvatarUrl = seller.avatar_url || seller.avatar || '';
   const sellerUniversity = seller.university?.trim() || 'SUNY Westchester';
   const ratingValue = Math.max(1, Math.min(5, Math.round(Number(seller.rating ?? 5))));
   const topSubjects = Array.from(
@@ -123,9 +124,13 @@ export default function SellerProfile() {
         <div className="container">
           <div className="hero-banner profile-hero-banner">
             <div className="profile-identity">
-              <div className="seller-avatar-initial" aria-hidden="true">
-                {sellerInitial}
-              </div>
+              {sellerAvatarUrl ? (
+                <img src={sellerAvatarUrl} alt={seller.name} className="profile-avatar" />
+              ) : (
+                <div className="seller-avatar-initial" aria-hidden="true">
+                  {sellerInitial}
+                </div>
+              )}
               <div className="hero-content">
                 <h1 className="hero-title profile-name">{seller.name}</h1>
                 <p className="hero-subtitle profile-university">{sellerUniversity}</p>

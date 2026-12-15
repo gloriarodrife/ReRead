@@ -34,7 +34,17 @@ export default function App() {
           <Route path="/books/:id" element={<BookDetail currentUser={currentUser} />} />
           <Route path="/login" element={<Login onSuccess={(user) => setCurrentUser(user)} />} />
           <Route path="/register" element={<Register />} />
-          <Route path="/profile" element={<Profile currentUser={currentUser} />} />
+          <Route
+            path="/profile"
+            element={
+              <Profile
+                currentUser={currentUser}
+                onSuccess={(updatedUser) =>
+                  setCurrentUser((prev) => ({ ...(prev || {}), ...updatedUser }))
+                }
+              />
+            }
+          />
           <Route path="/sell" element={<SellBook />} />
           <Route path="/users/:id" element={<SellerProfile />} />
         </Routes>
