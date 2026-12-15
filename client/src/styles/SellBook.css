@@ -1,0 +1,215 @@
+.sell-book-page {
+  padding: 32px 16px 64px;
+  min-height: 100vh;
+}
+
+.sell-book-container {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 0;
+}
+
+.sell-book-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.sell-book-title-group h2 {
+  margin: 0;
+  font-family: var(--font-serif, 'Georgia', serif);
+  font-size: 1.65rem;
+  font-weight: 700;
+  color: var(--text-dark, #2c2f29);
+  line-height: 1.2;
+}
+
+.sell-book-subtitle {
+  margin: 4px 0 0;
+  font-size: 0.92rem;
+  color: var(--text-muted, #6b7066);
+}
+
+.sell-book-back-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  text-decoration: none;
+  font-size: 1.15rem;
+  font-weight: 700;
+  border: 1px solid var(--border-soft, #e2ddd0);
+  color: var(--text-dark, #2c2f29);
+  background: var(--card-white, #ffffff);
+  box-shadow: 0 2px 6px rgba(42, 40, 34, 0.05);
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+  cursor: pointer;
+}
+
+.sell-book-back-btn:hover {
+  background-color: var(--bg-surface, #fcfaf5);
+  border-color: var(--olive-primary, #66734e);
+  transform: translateX(-2px);
+}
+
+.sell-book-form-card {
+  width: 100%;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 28px 32px;
+  background: var(--card-white, #ffffff);
+  border: 1px solid var(--border-soft, #e2ddd0);
+  border-radius: 16px;
+  box-shadow: 0 8px 24px rgba(42, 40, 34, 0.06);
+}
+
+.sell-book-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.sell-book-row-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.sell-book-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sell-book-field label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-dark, #2c2f29);
+}
+
+.sell-book-field input,
+.sell-book-field select,
+.sell-book-field textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 13px;
+  border-radius: 10px;
+  border: 1px solid #d7d1c3;
+  font-size: 0.94rem;
+  font-family: inherit;
+  background: var(--bg-surface, #fcfaf5);
+  color: var(--text-dark, #2c2f29);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+.sell-book-field input::placeholder,
+.sell-book-field textarea::placeholder {
+  color: #9b968a;
+}
+
+.sell-book-field input:focus,
+.sell-book-field select:focus,
+.sell-book-field textarea:focus {
+  outline: none;
+  background: #ffffff;
+  border-color: var(--olive-primary, #66734e);
+  box-shadow: 0 0 0 3px rgba(102, 115, 78, 0.15);
+}
+
+.sell-book-field select {
+  cursor: pointer;
+}
+
+.sell-book-field textarea {
+  resize: vertical;
+  min-height: 88px;
+}
+
+/* Marcado en rojo para campos obligatorios vacíos o inválidos */
+.sell-book-field.is-invalid input,
+.sell-book-field.is-invalid select,
+.sell-book-field.is-invalid textarea {
+  border-color: #dc2626;
+  background-color: #fef2f2;
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12);
+}
+
+.sell-book-field-error {
+  color: #dc2626;
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+
+.sell-book-alert {
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid #fca5a5;
+  background-color: #fef2f2;
+  color: #b91c1c;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.sell-book-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  align-items: center;
+  margin-top: 8px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border-soft, #e2ddd0);
+}
+
+.sell-book-submit-btn {
+  padding: 10px 22px;
+  border-radius: 10px;
+  font-size: 0.95rem;
+  transition: background-color 0.15s ease, transform 0.12s ease, opacity 0.15s ease;
+}
+
+.sell-book-submit-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.sell-book-submit-btn:disabled,
+.sell-book-cancel-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.sell-book-cancel-btn {
+  padding: 10px 18px;
+  border-radius: 10px;
+  font-size: 0.95rem;
+}
+
+@media (max-width: 640px) {
+  .sell-book-page {
+    padding: 20px 12px 48px;
+  }
+
+  .sell-book-form-card {
+    padding: 20px 18px;
+    border-radius: 14px;
+  }
+
+  .sell-book-row,
+  .sell-book-row-3 {
+    grid-template-columns: 1fr;
+  }
+
+  .sell-book-actions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .sell-book-submit-btn,
+  .sell-book-cancel-btn {
+    width: 100%;
+    text-align: center;
+  }
+}

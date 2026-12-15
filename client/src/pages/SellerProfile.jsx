@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import BookCard from '../components/BookCard.jsx';
 import { fetchSellerProfile } from '../services/api.js';
 import '../styles/Home.css';
@@ -51,9 +51,6 @@ export default function SellerProfile() {
             <div className="hero-banner profile-hero-banner">
               <div className="profile-identity">
                 <div className="hero-content">
-                  <Link to="/" className="book-detail-back">
-                    ← Back to listings
-                  </Link>
                   <h1 className="hero-title profile-name">Loading seller...</h1>
                   <p className="hero-subtitle profile-university">&nbsp;</p>
                 </div>
@@ -100,9 +97,6 @@ export default function SellerProfile() {
     return (
       <div className="profile-page home-main">
         <main className="container profile-content-container">
-          <Link to="/" className="book-detail-back">
-            ← Back to listings
-          </Link>
           <div className="listings-empty" role="alert">
             {error || 'Seller not found.'}
           </div>
@@ -120,9 +114,6 @@ export default function SellerProfile() {
           <div className="hero-banner profile-hero-banner">
             <div className="profile-identity">
               <div className="hero-content">
-                <Link to="/" className="book-detail-back">
-                  ← Back to listings
-                </Link>
                 <h1 className="hero-title profile-name">{seller.name}</h1>
                 {seller.university && (
                   <p className="hero-subtitle profile-university">{seller.university}</p>

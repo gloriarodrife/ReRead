@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import BookCard from '../BookCard.jsx';
 import { fetchMySales } from '../../services/api.js';
 import '../../styles/Home.css';
@@ -14,9 +15,10 @@ export default function MySales({ onCountChange }) {
     fetchMySales()
       .then((data) => {
         if (!active) return;
-        setBooks(data);
-        if (onCountChange) {
-          onCountChange(data.length);
+        const list = Array.isArray(data) ? data : [];
+        setBooks(list);
+        if (typeof onCountChange === 'function') {
+          onCountChange(list.length);
         }
       })
       .catch((err) => {
@@ -41,7 +43,7 @@ export default function MySales({ onCountChange }) {
         <h2 className="listings-title">My Sales</h2>
         {!loading && !error && (
           <span className="status-pill completed">
-            {books.length} {books.length === 1 ? 'Sale' : 'Sales'}
+            {books.length} {books.length === 1 ? 'Listing' : 'Listings'}
           </span>
         )}
       </div>
@@ -56,21 +58,28 @@ export default function MySales({ onCountChange }) {
         <div className="listings-empty" role="alert">
           {error}
         </div>
-      ) : books.length === 0 ? (
-        <div className="listings-empty">
-          You haven&apos;t sold any books yet.
-        </div>
       ) : (
         <div className="listings-grid">
-          {books.map((book) => (
-            <BookCard
-              key={book.purchase_id || book.id}
-              book={{
-                ...book,
-                tag: 'mysales',
-              }}
-            />
-          ))}
+          <Link to="/sell" className="add-book-card" aria-label="Add a new book for sale">
+            <span className="add-icon-circle" aria-hidden="true">+</span>
+            <span>Add New Book</span>
+          </Link>
+
+          {books.map((book, idx) => {
+            const uniqueKey = book.purchase_id
+              ? `${book.id}-${book.purchase_id}`
+              : `${book.id}-${idx}`;
+
+            return (
+              <BookCard
+                key={uniqueKey}
+                book={{
+                  ...book,
+                  tag: 'mysales',
+                }}
+              />
+            );
+          })}
         </div>
       )}
     </section>

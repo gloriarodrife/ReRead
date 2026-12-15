@@ -152,3 +152,20 @@ export async function sendMessageApi({ recipientId, bookId = null, message }) {
 
   return data.message;
 }
+
+export async function createBook(bookPayload) {
+  const response = await fetch(`${API_BASE}/books.php`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    credentials: 'include',
+    body: JSON.stringify(bookPayload),
+  });
+
+  const data = await response.json();
+
+  if (!response.ok || !data.ok) {
+    throw new Error(data.error || 'Failed to publish book.');
+  }
+
+  return data.book;
+}

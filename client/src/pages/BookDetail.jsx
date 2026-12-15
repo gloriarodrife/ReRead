@@ -158,10 +158,6 @@ export default function BookDetail({ currentUser }) {
       <main className="book-detail-page">
         <section className="book-detail-hero">
           <div className="container">
-            <Link to="/" className="book-detail-back">
-              ← Back to listings
-            </Link>
-
             <div className="book-detail-hero-grid" aria-busy="true" aria-label="Loading book details">
               <div className="book-detail-media">
                 <div className="book-detail-fallback" aria-hidden="true" />
@@ -203,9 +199,6 @@ export default function BookDetail({ currentUser }) {
     return (
       <main className="book-detail-page">
         <div className="container">
-          <Link to="/" className="book-detail-back">
-            ← Back to listings
-          </Link>
           <div className="book-detail-state book-detail-error" role="alert">
             {error || 'Book not found.'}
           </div>
@@ -234,10 +227,6 @@ export default function BookDetail({ currentUser }) {
       {/* Top full-width hero band */}
       <section className="book-detail-hero">
         <div className="container">
-          <Link to="/" className="book-detail-back">
-            ← Back to listings
-          </Link>
-
           <div className="book-detail-hero-grid">
             <div className="book-detail-media">
               {hasCover ? (
