@@ -8,7 +8,8 @@ export default function Navbar({ currentUser }) {
     <header className="navbar-header">
       <div className="container navbar-top">
         <Link to="/" className="navbar-brand">
-          ReRead
+          <span className="reread-olive">Re</span>
+          <span className="reread-accent">Read</span>
         </Link>
 
         {currentUser && (
