@@ -15,9 +15,7 @@ const FILTER_GROUPS = [
 
 function matchesOption(bookValue, selectedOptions) {
   const normalizedValue = (bookValue || '').trim().toLowerCase();
-  return selectedOptions.some(
-    (option) => option.trim().toLowerCase() === normalizedValue
-  );
+  return selectedOptions.some((option) => option.trim().toLowerCase() === normalizedValue);
 }
 
 function filterBySubjects(books, selectedSubjects) {
@@ -220,7 +218,16 @@ export default function Home() {
                   onChange={(e) => setSearchQuery(e.target.value)}
                 />
                 <button type="submit" className="listings-search-btn" aria-label="Search">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
                     <circle cx="11" cy="11" r="8" />
                     <line x1="21" y1="21" x2="16.65" y2="16.65" />
                   </svg>
@@ -228,9 +235,9 @@ export default function Home() {
               </form>
 
               <div className="listings-sort">
-                <label htmlFor="sort-select">Seller:</label>
+                <label htmlFor="sort-select">Sort By:</label>
                 <select id="sort-select" value={sortBy} onChange={(e) => setSortBy(e.target.value)}>
-                  <option value="featured">Filters</option>
+                  <option value="featured">Price</option>
                   <option value="price-asc">Price: Low to High</option>
                   <option value="price-desc">Price: High to Low</option>
                 </select>

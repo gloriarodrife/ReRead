@@ -205,3 +205,29 @@ export async function createBook(bookPayload) {
 
   return data.book;
 }
+
+
+export async function uploadBookCover(file) {
+  const formData = new FormData();
+  formData.append('cover', file);
+
+  const response = await fetch(`${API_BASE}/upload_cover.php`, {
+    method: 'POST',
+    credentials: 'include',
+    body: formData,
+  });
+
+  const rawText = await response.text();
+  let data;
+  try {
+    data = JSON.parse(rawText);
+  } catch {
+    throw new Error('Server returned an unexpected response while uploading the image.');
+  }
+
+  if (!response.ok || !data.ok) {
+    throw new Error(data.error || 'Failed to upload cover image.');
+  }
+
+  return data;
+}
