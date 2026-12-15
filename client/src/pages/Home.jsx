@@ -58,9 +58,9 @@ function sortBooks(books, sortBy) {
 
 export default function Home() {
   const [openGroups, setOpenGroups] = useState({
-    subjects: false,
-    condition: false,
-    location: false,
+    subjects: true,
+    condition: true,
+    location: true,
   });
   const [selectedFilters, setSelectedFilters] = useState({
     subjects: [],
