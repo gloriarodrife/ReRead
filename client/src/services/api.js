@@ -42,6 +42,21 @@ export async function fetchSellerProfile(sellerId) {
   return data;
 }
 
+export async function logoutUser() {
+  const response = await fetch(`${API_BASE}/logout.php`, {
+    method: 'POST',
+    credentials: 'include',
+  });
+
+  const data = await response.json();
+
+  if (!response.ok || !data.ok) {
+    throw new Error(data.error || 'Failed to sign out.');
+  }
+
+  return data;
+}
+
 export async function fetchMyPurchases() {
   const response = await fetch(`${API_BASE}/books.php?tag=mypurchases`, {
     credentials: 'include',

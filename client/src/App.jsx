@@ -8,15 +8,26 @@ import Register from './pages/Register.jsx';
 import Profile from './pages/Profile.jsx';
 import SellBook from './components/profile/SellBook.jsx';
 import SellerProfile from './pages/SellerProfile.jsx';
+import { logoutUser } from './services/api.js';
 
 
 export default function App() {
   const [currentUser, setCurrentUser] = useState(null);
 
+  const handleLogout = async () => {
+    try {
+      await logoutUser();
+    } catch {
+      // Clear local auth state even if the server session has already expired.
+    } finally {
+      setCurrentUser(null);
+    }
+  };
+
   return (
     <BrowserRouter basename={import.meta.env.BASE_URL}>
       <div>
-        <Navbar currentUser={currentUser} />
+        <Navbar currentUser={currentUser} onLogout={handleLogout} />
 
         <Routes>
           <Route path="/" element={<Home currentUser={currentUser} />} />

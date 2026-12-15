@@ -1,8 +1,16 @@
-import { Link, NavLink } from 'react-router-dom';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
 import '../styles/Navbar.css';
 
-export default function Navbar({ currentUser }) {
+export default function Navbar({ currentUser, onLogout }) {
+  const navigate = useNavigate();
   const userInitial = currentUser?.name?.charAt(0) || currentUser?.email?.charAt(0) || 'U';
+
+  const handleSignOut = async () => {
+    if (typeof onLogout === 'function') {
+      await onLogout();
+    }
+    navigate('/');
+  };
 
   return (
     <header className="navbar-header">
@@ -14,9 +22,13 @@ export default function Navbar({ currentUser }) {
 
         {currentUser && (
           <div className="navbar-actions">
-            <Link to="/profile" className="navbar-user-badge" title={currentUser.email}>
+            <Link
+              to="/profile"
+              className="navbar-user-badge"
+              title="Go to profile"
+              aria-label="Go to profile"
+            >
               <span className="navbar-avatar">{userInitial}</span>
-              <span>{currentUser.name}</span>
             </Link>
           </div>
         )}
@@ -32,7 +44,13 @@ export default function Navbar({ currentUser }) {
 
           <div className="navbar-auth-links">
             {currentUser ? (
-              <span>Signed in as {currentUser.name}</span>
+              <button
+                type="button"
+                className="navbar-auth-link navbar-signout-btn"
+                onClick={handleSignOut}
+              >
+                Sign Out
+              </button>
             ) : (
               <>
                 <NavLink to="/login" className="navbar-auth-link">
