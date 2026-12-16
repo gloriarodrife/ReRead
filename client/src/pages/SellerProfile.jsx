@@ -110,13 +110,6 @@ export default function SellerProfile() {
   const sellerAvatarUrl = seller.avatar_url || seller.avatar || '';
   const sellerUniversity = seller.university?.trim() || 'SUNY Westchester';
   const ratingValue = Math.max(1, Math.min(5, Math.round(Number(seller.rating ?? 5))));
-  const topSubjects = Array.from(
-    new Set(
-      listings
-        .map((book) => (book.genre || '').trim())
-        .filter(Boolean)
-    )
-  ).slice(0, 4);
 
   return (
     <div className="profile-page home-main">
@@ -142,15 +135,6 @@ export default function SellerProfile() {
                   {'☆'.repeat(5 - ratingValue)}
                 </div>
                 {seller.bio && <p className="hero-subtitle seller-bio">{seller.bio}</p>}
-                {topSubjects.length > 0 && (
-                  <div className="seller-subjects" aria-label="Subjects offered">
-                    {topSubjects.map((subject) => (
-                      <span key={subject} className="seller-subject-chip">
-                        {subject}
-                      </span>
-                    ))}
-                  </div>
-                )}
               </div>
             </div>
 

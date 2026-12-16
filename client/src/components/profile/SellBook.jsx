@@ -282,17 +282,19 @@ export default function SellBook() {
           <div className="sell-book-row">
             <div className={`form-group sell-book-field ${fieldErrors.location ? 'is-invalid' : ''}`}>
               <label htmlFor="book-location">Location / Campus *</label>
-              <input
+              <select
                 ref={locationRef}
                 id="book-location"
-                type="text"
-                placeholder="e.g. Campus Westchester"
                 value={location}
                 onChange={(e) => {
                   setLocation(e.target.value);
                   clearFieldError('location');
                 }}
-              />
+              >
+                <option value="">Select location...</option>
+                <option value="Campus Westchester">Campus Westchester</option>
+                <option value="Online / Shipping">Online / Shipping</option>
+              </select>
               {fieldErrors.location && (
                 <span className="sell-book-field-error">{fieldErrors.location}</span>
               )}
