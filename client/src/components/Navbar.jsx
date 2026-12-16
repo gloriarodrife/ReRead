@@ -1,50 +1,106 @@
-import { Link, NavLink } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
 import '../styles/Navbar.css';
 
-export default function Navbar({ currentUser }) {
+export default function Navbar({ currentUser, onLogout }) {
+  const navigate = useNavigate();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef(null);
+
   const userInitial = currentUser?.name?.charAt(0) || currentUser?.email?.charAt(0) || 'U';
+  const avatarUrl = currentUser?.avatar_url || currentUser?.avatar || '';
+
+  useEffect(() => {
+    if (!menuOpen) return;
+
+    const handleClickOutside = (event) => {
+      if (menuRef.current && !menuRef.current.contains(event.target)) {
+        setMenuOpen(false);
+      }
+    };
+
+    const handleEscape = (event) => {
+      if (event.key === 'Escape') {
+        setMenuOpen(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleEscape);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleEscape);
+    };
+  }, [menuOpen]);
+
+  const handleSignOut = async () => {
+    setMenuOpen(false);
+    if (typeof onLogout === 'function') {
+      await onLogout();
+    }
+    navigate('/');
+  };
 
   return (
     <header className="navbar-header">
       <div className="container navbar-top">
         <Link to="/" className="navbar-brand">
-          ReRead
+          <span className="reread-olive">Re</span>
+          <span className="reread-accent">Read</span>
         </Link>
 
-        {currentUser && (
-          <div className="navbar-actions">
-            <Link to="/profile" className="navbar-user-badge" title={currentUser.email}>
-              <span className="navbar-avatar">{userInitial}</span>
-              <span>{currentUser.name}</span>
-            </Link>
-          </div>
-        )}
-      </div>
+        <div className="navbar-actions">
+          {currentUser ? (
+            <div className="navbar-menu-wrap" ref={menuRef}>
+              <button
+                type="button"
+                className="navbar-user-badge"
+                onClick={() => setMenuOpen((prev) => !prev)}
+                aria-haspopup="menu"
+                aria-expanded={menuOpen}
+                aria-label="Account menu"
+                title="Account menu"
+              >
+                {avatarUrl ? (
+                  <img src={avatarUrl} alt={currentUser.name || 'Profile'} className="navbar-avatar-img" />
+                ) : (
+                  <span className="navbar-avatar">{userInitial}</span>
+                )}
+              </button>
 
-      <div className="navbar-subnav-wrap">
-        <nav className="container navbar-subnav" aria-label="Main navigation">
-          <div className="navbar-links">
-            <NavLink to="/" end className="navbar-link">
-              Home
-            </NavLink>
-          </div>
-
-          <div className="navbar-auth-links">
-            {currentUser ? (
-              <span>Signed in as {currentUser.name}</span>
-            ) : (
-              <>
-                <NavLink to="/login" className="navbar-auth-link">
-                  Login
-                </NavLink>
-                <span className="navbar-auth-divider">|</span>
-                <NavLink to="/register" className="navbar-auth-link">
-                  Register
-                </NavLink>
-              </>
-            )}
-          </div>
-        </nav>
+              {menuOpen && (
+                <div className="navbar-dropdown" role="menu">
+                  <Link
+                    to="/profile"
+                    className="navbar-dropdown-item"
+                    role="menuitem"
+                    onClick={() => setMenuOpen(false)}
+                  >
+                    My Profile
+                  </Link>
+                  <button
+                    type="button"
+                    className="navbar-dropdown-item navbar-dropdown-signout"
+                    role="menuitem"
+                    onClick={handleSignOut}
+                  >
+                    Sign Out
+                  </button>
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className="navbar-auth-links">
+              <NavLink to="/login" className="navbar-auth-link">
+                Login
+              </NavLink>
+              <span className="navbar-auth-divider">|</span>
+              <NavLink to="/register" className="navbar-auth-link">
+                Register
+              </NavLink>
+            </div>
+          )}
+        </div>
       </div>
     </header>
   );

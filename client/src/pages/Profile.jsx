@@ -4,6 +4,7 @@ import MySales from '../components/profile/MySales';
 import BookRequests from '../components/profile/BookRequests';
 import Messages from '../components/profile/Messages';
 import ProfileSettings from '../components/profile/ProfileSettings';
+import { uploadBookCover } from '../services/api.js';
 import '../styles/Home.css';
 import '../styles/Profile.css';
 
@@ -27,6 +28,7 @@ export default function Profile({ currentUser, onSuccess }) {
   const [requestsCount, setRequestsCount] = useState(0);
   const [threads, setThreads] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -129,10 +131,52 @@ export default function Profile({ currentUser, onSuccess }) {
     }
   };
 
+  const handleAvatarChange = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setError('');
+    setUploadingAvatar(true);
+    try {
+      const uploadResult = await uploadBookCover(file);
+      const res = await fetch(`${API_BASE}/profile.php`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({
+          avatar_only: true,
+          avatar_url: uploadResult.url,
+        }),
+      });
+
+      const saved = await res.json();
+      if (!res.ok || !saved.ok) {
+        throw new Error(saved.error || 'Failed to update profile photo.');
+      }
+
+      const nextUser = {
+        ...profileUser,
+        ...(saved.user || {}),
+        avatar_url: uploadResult.url,
+      };
+      setProfileUser(nextUser);
+      if (typeof onSuccess === 'function') {
+        onSuccess(nextUser);
+      }
+    } catch (err) {
+      setError(err.message || 'Could not update profile photo.');
+    } finally {
+      setUploadingAvatar(false);
+      e.target.value = '';
+    }
+  };
+
   const ratingValue = Math.max(
     0,
     Math.min(5, Math.round(Number(profileUser.rating) || 5))
   );
+  const userInitial = (profileUser.name || 'U').trim().charAt(0).toUpperCase();
+  const avatarSrc = profileUser.avatar_url || profileUser.avatar || '';
 
   return (
     <div className="profile-page home-main">
@@ -141,13 +185,34 @@ export default function Profile({ currentUser, onSuccess }) {
         <div className="container">
           <div className="hero-banner profile-hero-banner">
             <div className="profile-identity">
-              {profileUser.avatar && (
-                <img
-                  src={profileUser.avatar}
-                  alt={profileUser.name}
-                  className="profile-avatar"
+              <label
+                htmlFor="profile-avatar-upload"
+                className={`profile-avatar-picker ${uploadingAvatar ? 'is-uploading' : ''}`}
+                title="Click to change profile photo"
+              >
+                {avatarSrc ? (
+                  <img
+                    src={avatarSrc}
+                    alt={profileUser.name}
+                    className="profile-avatar"
+                  />
+                ) : (
+                  <div className="seller-avatar-initial" aria-hidden="true">
+                    {userInitial}
+                  </div>
+                )}
+                <span className="profile-avatar-overlay" aria-hidden="true">
+                  {uploadingAvatar ? '...' : 'Edit'}
+                </span>
+                <input
+                  id="profile-avatar-upload"
+                  type="file"
+                  accept="image/*"
+                  className="profile-avatar-input"
+                  onChange={handleAvatarChange}
+                  disabled={uploadingAvatar}
                 />
-              )}
+              </label>
               <div className="hero-content">
                 <h1 className="hero-title profile-name">{profileUser.name}</h1>
                 <p className="hero-subtitle profile-university">
@@ -160,13 +225,27 @@ export default function Profile({ currentUser, onSuccess }) {
                   {'★'.repeat(ratingValue)}
                   {'☆'.repeat(5 - ratingValue)}
                 </div>
+                {profileUser.bio && (
+                  <p className="hero-subtitle seller-bio">{profileUser.bio}</p>
+                )}
               </div>
             </div>
 
             <div className="hero-illustration" aria-hidden="true">
-              <div className="illustration-badge">
-                <span>📚</span>
-                <p>Campus Book Exchange</p>
+              <div className="illustration-badge seller-stats-badge">
+                <div className="seller-stat">
+                  <span className="seller-stat-value">{salesCount}</span>
+                  <span className="seller-stat-label">
+                    {salesCount === 1 ? 'Book Listed' : 'Books Listed'}
+                  </span>
+                </div>
+                <div className="seller-stat-divider" />
+                <div className="seller-stat">
+                  <span className="seller-stat-value">{purchasesCount}</span>
+                  <span className="seller-stat-label">
+                    {purchasesCount === 1 ? 'Purchase' : 'Purchases'}
+                  </span>
+                </div>
               </div>
             </div>
           </div>

@@ -25,7 +25,7 @@ if ($sellerId === false || $sellerId <= 0) {
 
 try {
     $userStmt = $pdo->prepare(
-        'SELECT id, name, university, bio
+        'SELECT id, name, university, bio, avatar_url
          FROM users
          WHERE id = :id
          LIMIT 1'

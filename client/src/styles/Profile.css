@@ -40,12 +40,53 @@
 }
 
 .profile-avatar {
-  width: 96px;
-  height: 96px;
+  width: 84px;
+  height: 84px;
   border-radius: 50%;
   object-fit: cover;
   border: 3px solid var(--card-white);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  display: block;
+}
+
+.profile-avatar-picker {
+  position: relative;
+  display: inline-flex;
+  border-radius: 50%;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.profile-avatar-overlay {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: rgba(42, 40, 34, 0.48);
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.profile-avatar-picker:hover .profile-avatar-overlay,
+.profile-avatar-picker:focus-within .profile-avatar-overlay,
+.profile-avatar-picker.is-uploading .profile-avatar-overlay {
+  opacity: 1;
+}
+
+.profile-avatar-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
 }
 
 .profile-name {
@@ -81,6 +122,65 @@
   font-size: 2rem;
   display: block;
   margin-bottom: 0.25rem;
+}
+
+.seller-avatar-initial {
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  background-color: var(--accent-olive, #66734e);
+  color: #ffffff;
+  border: 3px solid var(--card-white);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-serif);
+  font-size: 2rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.seller-bio {
+  margin-top: 0.45rem;
+  font-size: 0.92rem;
+}
+
+.seller-stats-badge {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 1.15rem 1.5rem;
+}
+
+.seller-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 82px;
+}
+
+.seller-stats-badge span.seller-stat-value {
+  font-family: var(--font-serif);
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--text-dark);
+  margin-bottom: 0.2rem;
+}
+
+.seller-stats-badge span.seller-stat-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--olive-dark);
+  margin-bottom: 0;
+  line-height: 1.25;
+}
+
+.seller-stat-divider {
+  width: 1px;
+  height: 40px;
+  background-color: rgba(102, 115, 78, 0.25);
 }
 
 .profile-tabs-bar {
@@ -452,6 +552,81 @@
   display: flex;
   flex-direction: column;
   gap: 1.1rem;
+}
+
+.settings-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.settings-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(28, 32, 26, 0.52);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 1000;
+}
+
+.settings-modal {
+  width: 100%;
+  max-width: 460px;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.settings-modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.settings-modal-title {
+  margin: 0;
+  font-size: 1.15rem;
+  color: var(--text-primary);
+}
+
+.settings-modal-subtitle {
+  margin: 4px 0 0;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.settings-modal-close {
+  background: none;
+  border: none;
+  font-size: 1.5rem;
+  line-height: 1;
+  color: var(--text-secondary);
+  cursor: pointer;
+  padding: 0 4px;
+}
+
+.settings-modal-close:hover {
+  color: var(--text-primary);
+}
+
+.settings-modal-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.settings-modal-actions {
+  justify-content: flex-end;
+  margin-top: 4px;
 }
 
 .form-group {

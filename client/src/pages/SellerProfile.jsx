@@ -106,6 +106,10 @@ export default function SellerProfile() {
   }
 
   const displayedBooks = activeTab === 'listings' ? listings : sales;
+  const sellerInitial = (seller.name || 'S').trim().charAt(0).toUpperCase();
+  const sellerAvatarUrl = seller.avatar_url || seller.avatar || '';
+  const sellerUniversity = seller.university?.trim() || 'SUNY Westchester';
+  const ratingValue = Math.max(1, Math.min(5, Math.round(Number(seller.rating ?? 5))));
 
   return (
     <div className="profile-page home-main">
@@ -113,24 +117,42 @@ export default function SellerProfile() {
         <div className="container">
           <div className="hero-banner profile-hero-banner">
             <div className="profile-identity">
+              {sellerAvatarUrl ? (
+                <img src={sellerAvatarUrl} alt={seller.name} className="profile-avatar" />
+              ) : (
+                <div className="seller-avatar-initial" aria-hidden="true">
+                  {sellerInitial}
+                </div>
+              )}
               <div className="hero-content">
                 <h1 className="hero-title profile-name">{seller.name}</h1>
-                {seller.university && (
-                  <p className="hero-subtitle profile-university">{seller.university}</p>
-                )}
-                {seller.bio && <p className="hero-subtitle">{seller.bio}</p>}
+                <p className="hero-subtitle profile-university">{sellerUniversity}</p>
+                <div
+                  className="profile-stars"
+                  aria-label={`Rated ${ratingValue} out of 5 stars`}
+                >
+                  {'★'.repeat(ratingValue)}
+                  {'☆'.repeat(5 - ratingValue)}
+                </div>
+                {seller.bio && <p className="hero-subtitle seller-bio">{seller.bio}</p>}
               </div>
             </div>
 
             <div className="hero-illustration" aria-hidden="true">
-              <div className="illustration-badge">
-                <span>📚</span>
-                <p>
-                  {listings.length} {listings.length === 1 ? 'Book' : 'Books'} Offered
-                </p>
-                <p>
-                  {sales.length} {sales.length === 1 ? 'Sale' : 'Sales'} Completed
-                </p>
+              <div className="illustration-badge seller-stats-badge">
+                <div className="seller-stat">
+                  <span className="seller-stat-value">{listings.length}</span>
+                  <span className="seller-stat-label">
+                    {listings.length === 1 ? 'Book Offered' : 'Books Offered'}
+                  </span>
+                </div>
+                <div className="seller-stat-divider" />
+                <div className="seller-stat">
+                  <span className="seller-stat-value">{sales.length}</span>
+                  <span className="seller-stat-label">
+                    {sales.length === 1 ? 'Sale Completed' : 'Sales Completed'}
+                  </span>
+                </div>
               </div>
             </div>
           </div>

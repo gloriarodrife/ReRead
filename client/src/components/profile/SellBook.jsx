@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { subjectsWCC } from '../../constants/subjects.js';
-import { createBook } from '../../services/api.js';
+import { createBook, uploadBookCover } from '../../services/api.js';
 import '../../styles/Profile.css';
 import '../../styles/SellBook.css';
 
@@ -28,6 +28,9 @@ export default function SellBook() {
   const [stock, setStock] = useState('1');
   const [coverImageUrl, setCoverImageUrl] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [uploadingCover, setUploadingCover] = useState(false);
+  const [uploadedCover, setUploadedCover] = useState(false);
+  const [uploadError, setUploadError] = useState('');
   const [error, setError] = useState('');
   const [fieldErrors, setFieldErrors] = useState({});
 
@@ -74,6 +77,30 @@ export default function SellBook() {
     }
 
     return Object.keys(nextErrors).length === 0;
+  };
+
+  const handleCoverFileChange = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setUploadError('');
+    setUploadingCover(true);
+    try {
+      const result = await uploadBookCover(file);
+      setCoverImageUrl(result.url);
+      setUploadedCover(true);
+    } catch (err) {
+      setUploadError(err.message || 'Could not upload cover image.');
+    } finally {
+      setUploadingCover(false);
+      e.target.value = '';
+    }
+  };
+
+  const handleRemoveUploadedCover = () => {
+    setCoverImageUrl('');
+    setUploadedCover(false);
+    setUploadError('');
   };
 
   const handleSubmit = async (e) => {
@@ -255,17 +282,19 @@ export default function SellBook() {
           <div className="sell-book-row">
             <div className={`form-group sell-book-field ${fieldErrors.location ? 'is-invalid' : ''}`}>
               <label htmlFor="book-location">Location / Campus *</label>
-              <input
+              <select
                 ref={locationRef}
                 id="book-location"
-                type="text"
-                placeholder="e.g. Campus Westchester"
                 value={location}
                 onChange={(e) => {
                   setLocation(e.target.value);
                   clearFieldError('location');
                 }}
-              />
+              >
+                <option value="">Select location...</option>
+                <option value="Campus Westchester">Campus Westchester</option>
+                <option value="Online / Shipping">Online / Shipping</option>
+              </select>
               {fieldErrors.location && (
                 <span className="sell-book-field-error">{fieldErrors.location}</span>
               )}
@@ -371,15 +400,57 @@ export default function SellBook() {
           </div>
 
           <div className="form-group sell-book-field">
-            <label htmlFor="book-cover">Cover Image URL</label>
-            <input
-              id="book-cover"
-              type="url"
-              placeholder="https://example.com/cover.jpg"
-              value={coverImageUrl}
-              onChange={(e) => setCoverImageUrl(e.target.value)}
-            />
+            <label htmlFor="book-cover-file">Book Cover Photo</label>
+            <div className="sell-book-upload-row">
+              <label className="btn-outline sell-book-upload-btn" htmlFor="book-cover-file">
+                {uploadingCover ? 'Uploading...' : uploadedCover ? 'Change Photo' : 'Upload from PC / Phone'}
+              </label>
+              <input
+                id="book-cover-file"
+                type="file"
+                accept="image/*"
+                className="sell-book-file-input"
+                onChange={handleCoverFileChange}
+                disabled={uploadingCover || submitting}
+              />
+              {uploadedCover ? (
+                <button
+                  type="button"
+                  className="sell-book-remove-photo"
+                  onClick={handleRemoveUploadedCover}
+                  disabled={uploadingCover || submitting}
+                >
+                  Remove photo
+                </button>
+              ) : (
+                <span className="sell-book-upload-hint">JPG, PNG, WEBP or GIF (max 5 MB)</span>
+              )}
+            </div>
+            {uploadError && <span className="sell-book-field-error">{uploadError}</span>}
+            {uploadedCover && coverImageUrl && (
+              <div className="sell-book-cover-preview">
+                <img src={coverImageUrl} alt="Book cover preview" />
+              </div>
+            )}
           </div>
+
+          {!uploadedCover && (
+            <div className="form-group sell-book-field">
+              <label htmlFor="book-cover">Or paste Cover Image URL</label>
+              <input
+                id="book-cover"
+                type="url"
+                placeholder="https://example.com/cover.jpg"
+                value={coverImageUrl}
+                onChange={(e) => setCoverImageUrl(e.target.value)}
+              />
+              {coverImageUrl && (
+                <div className="sell-book-cover-preview">
+                  <img src={coverImageUrl} alt="Book cover preview" />
+                </div>
+              )}
+            </div>
+          )}
 
           {error && (
             <div className="sell-book-alert" role="alert">
@@ -392,11 +463,15 @@ export default function SellBook() {
               type="button"
               className="btn-outline sell-book-cancel-btn"
               onClick={() => navigate('/profile')}
-              disabled={submitting}
+              disabled={submitting || uploadingCover}
             >
               Cancel
             </button>
-            <button type="submit" className="btn-primary sell-book-submit-btn" disabled={submitting}>
+            <button
+              type="submit"
+              className="btn-primary sell-book-submit-btn"
+              disabled={submitting || uploadingCover}
+            >
               {submitting ? 'Publishing...' : 'Publish Book'}
             </button>
           </div>

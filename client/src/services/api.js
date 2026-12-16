@@ -42,6 +42,42 @@ export async function fetchSellerProfile(sellerId) {
   return data;
 }
 
+export async function logoutUser() {
+  const response = await fetch(`${API_BASE}/logout.php`, {
+    method: 'POST',
+    credentials: 'include',
+  });
+
+  const data = await response.json();
+
+  if (!response.ok || !data.ok) {
+    throw new Error(data.error || 'Failed to sign out.');
+  }
+
+  return data;
+}
+
+export async function changePassword({ currentPassword, newPassword, confirmPassword }) {
+  const response = await fetch(`${API_BASE}/change_password.php`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    credentials: 'include',
+    body: JSON.stringify({
+      current_password: currentPassword,
+      new_password: newPassword,
+      confirm_password: confirmPassword,
+    }),
+  });
+
+  const data = await response.json();
+
+  if (!response.ok || !data.ok) {
+    throw new Error(data.error || 'Failed to update password.');
+  }
+
+  return data;
+}
+
 export async function fetchMyPurchases() {
   const response = await fetch(`${API_BASE}/books.php?tag=mypurchases`, {
     credentials: 'include',
@@ -168,4 +204,30 @@ export async function createBook(bookPayload) {
   }
 
   return data.book;
+}
+
+
+export async function uploadBookCover(file) {
+  const formData = new FormData();
+  formData.append('cover', file);
+
+  const response = await fetch(`${API_BASE}/upload_cover.php`, {
+    method: 'POST',
+    credentials: 'include',
+    body: formData,
+  });
+
+  const rawText = await response.text();
+  let data;
+  try {
+    data = JSON.parse(rawText);
+  } catch {
+    throw new Error('Server returned an unexpected response while uploading the image.');
+  }
+
+  if (!response.ok || !data.ok) {
+    throw new Error(data.error || 'Failed to upload cover image.');
+  }
+
+  return data;
 }
